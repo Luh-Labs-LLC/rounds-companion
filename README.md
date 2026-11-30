@@ -1,47 +1,180 @@
-# Rounds Companion
+# Rounds by StatLab (Rounds Companion)
 
-An offline-first golf round companion for iPhone. Log shots in plain shorthand
-("7i 162y pushed right, greenside bunker") and an on-device model turns them
-into structured shot records, even with no signal on the course. Back online,
-a cloud model writes the post-round debrief.
+**An offline-first golf round companion for iPhone.** Say or type a shot
+("seven iron, pushed it right into the bunker") and an on-device model turns
+it into a structured shot record, with no signal needed. Your rounds stay on
+your phone. Back online, a cloud model writes the post-round debrief.
 
-Built for #BuildHybridAI 2026 with the Firebase AI Logic hybrid inference SDK:
-on-device first through Apple Foundation Models, cloud fallback through Gemini.
+Built for **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference**:
+Apple's on-device Foundation Models first, Gemini in the cloud when the job
+needs it, and every AI result labelled with where it actually ran.
 
-> Status: early build. A probe app makes one hybrid call and shows which
-> model answered. See [docs/PLAN.md](docs/PLAN.md).
+## The problem
 
-## Platforms
+Golf apps fail exactly where they are used. Courses have dead zones, your
+hands are full, and a round's data is personal. A logger that needs a
+connection to understand "8 iron, short and right" does not work on the 14th
+tee. Rounds runs the on-course work on the phone (logging, the caddie read,
+GPS distances) and saves the cloud for what the cloud does better: reading a
+photo and writing a long debrief of the whole round.
 
-- **iOS** (primary): SwiftUI, Apple Foundation Models on-device via Firebase AI Logic.
-- **Web** (stretch): desktop Chrome round review, Gemini Nano on-device via Firebase AI Logic.
+## What it does
 
-## Setup
+| Feature | Where it runs | How |
+|---|---|---|
+| **Voice logging**: speak the shot, hands-free | On-device (Apple Speech) | Recognition is forced on-device (`requiresOnDeviceRecognition`), so it works in Airplane Mode |
+| **Shot structuring**: words or shorthand → `{club, yards, direction, outcome, lie, notes}` | **Prefer on-device** (Firebase AI Logic hybrid) | The model rewrites the words as shorthand; a deterministic parser checks it (see Guardrails) |
+| **In-round caddie**: today's miss pattern in two sentences | **Prefer on-device** (hybrid) | Stats computed in code; the model only phrases them |
+| **Scorecard photo → hole pars** | **Cloud, by capability** (same hybrid session) | Apple's on-device model takes text only, so the SDK falls back to Gemini and the badge flips to Cloud |
+| **Post-round debrief** | **Cloud** (Gemini session) | Whole round, longer writing |
+| **GPS-measured shot distance** | On-device (Core Location) | Shown beside your own number, with its ± error |
+| **Round stats**: score, fairways, greens in regulation, putts, penalties, misses by direction | On-device, plain code | No model involved |
 
-Firebase config files (`GoogleService-Info.plist`, `.env`) and App Check
-debug tokens are never committed. Copy the `.example` files and follow
+Every AI result shows an **On-device / Cloud** badge, the model name and the
+latency, all taken from the SDK's own report (`rawResponse.modelVersion`),
+never guessed. A shot saved without any model answer is marked **Words only**.
+
+## How Firebase AI Logic is used
+
+All model calls go through [`ios/RoundsCompanion/AI/HybridText.swift`](ios/RoundsCompanion/AI/HybridText.swift).
+Each call opens a fresh session, because the SDK only falls back from
+on-device to cloud while the on-device session has no history:
+
+```swift
+let ai = FirebaseAI.firebaseAI(backend: .googleAI())             // Gemini Developer API
+let systemModel = FirebaseAI.SystemLanguageModel.default          // Apple Foundation Models
+let cloudModel = ai.geminiModel(name: "gemini-3.5-flash-lite")
+let session = ai.generativeModelSession(
+    model: HybridModel(primary: systemModel, secondary: cloudModel),   // prefer on-device
+    instructions: instructions
+)
+let response = try await session.respond(to: prompt)             // or (to: image, prompt)
+let ranOnDevice = response.rawResponse.modelVersion == systemModel._modelName
+```
+
+- **Shot logging**: [`AI/ShotLogger.swift`](ios/RoundsCompanion/AI/ShotLogger.swift)
+- **Caddie**: [`Rounds/CaddieCard.swift`](ios/RoundsCompanion/Rounds/CaddieCard.swift)
+- **Scorecard photo** (routing by capability): [`Rounds/NewRoundView.swift`](ios/RoundsCompanion/Rounds/NewRoundView.swift).
+  We read the SDK source to confirm the behaviour: a non-text prompt part
+  makes the on-device session throw `unsupportedPromptContent`
+  (`FirebaseAI/Sources/Types/Public/Part.swift`), and `HybridModelSession`
+  retries on the secondary model.
+- **Debrief** (cloud only): [`Rounds/SummaryView.swift`](ios/RoundsCompanion/Rounds/SummaryView.swift)
+- **App Check**: App Attest in Release and TestFlight builds, the debug
+  provider in Debug builds ([`RoundsCompanionApp.swift`](ios/RoundsCompanion/RoundsCompanionApp.swift)).
+- **Diagnostics screen**: one hybrid call with its badge, `modelVersion` and
+  latency, plus the on-device model's availability (Apple Intelligence off,
+  model downloading, device not eligible).
+
+**Why firebase-ios-sdk is pinned to 12.19.3.** Hybrid inference
+(`HybridModel`, `SystemLanguageModel`, `GenerativeModelSession`) shipped in
+12.13.0 and was **removed in 13.0.0** (see the SDK's `FirebaseAI/CHANGELOG.md`).
+12.19.3 is the last release with it, and the only one that gives the SDK's
+own report of which model answered.
+
+## Guardrails: the AI never makes up your round
+
+The models describe and translate; they never decide a fact.
+
+- **The golfer's words win.** A deterministic shorthand parser
+  ([`ShotParser`](ios/RoundsKit/Sources/RoundsKit/ShotParser.swift)) reads what
+  you said. The model's shorthand rewrite must itself pass the parser and a
+  plausibility check, and it may only fill fields your words left empty
+  ([`ShotMerge`](ios/RoundsKit/Sources/RoundsKit/ShotMerge.swift)). If the model
+  fails or is unavailable, the shot is saved from your words alone.
+- **Stats are computed in code** ([`RoundStats`](ios/RoundsKit/Sources/RoundsKit/RoundStats.swift)).
+  The caddie and the debrief receive a facts sheet, and **an answer containing
+  any number that is not in the facts is discarded** ([`CaddieFacts`](ios/RoundsKit/Sources/RoundsKit/CaddieFacts.swift)).
+  No strokes-gained or benchmark figures.
+- **The scorecard read is validated** ([`ScorecardReader`](ios/RoundsKit/Sources/RoundsKit/ScorecardReader.swift)):
+  only 9 or 18 pars of 3 to 6, totals dropped, unreadable holes flagged for
+  you to check before the round starts.
+- **GPS distances show their error** ([`ShotMeasure`](ios/RoundsKit/Sources/RoundsKit/ShotMeasure.swift))
+  and are never stored as the shot's distance.
+- **50 unit tests** cover all of this and run in CI on every push
+  (`swift test` for [`ios/RoundsKit`](ios/RoundsKit)).
+
+## Try it
+
+**Test build.** The Devpost submission says how to get the TestFlight build.
+The app needs an iPhone that supports Apple Intelligence (iPhone 15 Pro or
+newer), with Apple Intelligence turned on.
+
+**A two-minute test:**
+
+1. Open **Diagnostics** and tap **Run hybrid call**: the badge says
+   **On-device** and `modelVersion` is `apple-foundation-models-system-language-model`.
+2. **Start a round.** Tap **Read pars from a scorecard photo** and pick a photo
+   of a scorecard: the pars fill in and the badge says **Cloud**.
+3. On hole 1, tap the mic and say "driver two fifty down the middle". Then type
+   `7i 150 right bunker`. Each shot shows its badge and latency.
+4. Turn on **Airplane Mode** and log more shots: they still say **On-device**.
+   Tap **Get a read** on the caddie card: it works offline too.
+5. Turn Airplane Mode off, open **Round summary** and tap **Write the debrief**
+   (Cloud).
+
+**Build from source** (needs a Mac with Xcode 27 and your own Firebase project):
+
+1. In a Firebase project, enable AI Logic with the **Gemini Developer API**, add
+   an iOS app, and download `GoogleService-Info.plist` into
+   `ios/RoundsCompanion/` (see the `.example` next to it). Never commit it.
+2. Change `PRODUCT_BUNDLE_IDENTIFIER` in [`ios/project.yml`](ios/project.yml)
+   to your own bundle ID.
+3. `brew install xcodegen`, then `cd ios && xcodegen generate`, and open
+   `RoundsCompanion.xcodeproj`.
+4. Run the Debug build on your iPhone. The App Check debug provider prints a
+   debug token in the Xcode console; register it in the Firebase console under
+   App Check → Apps → Manage debug tokens.
+
+CI ([`.github/workflows/ios.yml`](.github/workflows/ios.yml)) runs the tests,
+compiles without signing, then signs and uploads to TestFlight. Details are in
 [docs/SETUP.md](docs/SETUP.md).
 
-On a Mac with Xcode 27: put your `GoogleService-Info.plist` in
-`ios/RoundsCompanion/`, run `brew install xcodegen`, then
-`cd ios && xcodegen generate` and open `RoundsCompanion.xcodeproj`.
+## Repository layout
 
-## Third-party code and tools
+- [`ios/RoundsKit`](ios/RoundsKit): the pure, tested logic (shot records,
+  parser, parser and model merge, round stats, caddie and debrief facts,
+  scorecard reading, GPS measurement).
+- [`ios/RoundsCompanion`](ios/RoundsCompanion): the SwiftUI app. Rounds are
+  stored with SwiftData on the device, the hybrid calls live in `AI/`, and the
+  screens in `Rounds/`.
+- [`docs/PLAN.md`](docs/PLAN.md): routing decisions and scope.
+  [`docs/PRIVACY.md`](docs/PRIVACY.md): privacy policy.
+
+## Built during the contest
+
+Everything in this repository was written from scratch between
+**November 23 and November 30, 2026**, for #BuildHybridAI. No code, assets or
+course data come from earlier projects. The commit history shows the order:
+
+1. Hybrid probe app, CI and TestFlight pipeline. The on-device path was
+   confirmed on a real iPhone, including in Airplane Mode, on the first day.
+2. RoundsKit: shorthand parser, round stats and tests.
+3. Round flow: rounds, holes, hybrid shot logging, the caddie and the summary.
+4. Hands-free voice logging with on-device speech recognition.
+5. GPS-measured shot distances.
+6. Scorecard photo with routing by capability.
+7. Cloud post-round debrief.
 
 Rounds Companion is part of the StatLab family of apps from Luh Labs LLC and
 will later link into StatLab Sports Network. All code in this repo was written
 during #BuildHybridAI 2026; none of it comes from other StatLab projects.
 
-It depends on:
+## Third-party code and tools
 
 - [firebase-ios-sdk](https://github.com/firebase/firebase-ios-sdk) 12.19.3
-  (Apache 2.0): Firebase AI Logic, App Check, Core. Pulled by Swift Package Manager.
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (MIT): build tool that
-  generates the Xcode project from `ios/project.yml`. Not shipped in the app.
-- [xcbeautify](https://github.com/cpisciotta/xcbeautify) (MIT): formats CI build
-  logs; preinstalled on the GitHub runner. Not shipped in the app.
+  (Apache 2.0): Firebase AI Logic, App Check and Core, pulled by Swift Package
+  Manager.
+- Apple frameworks: SwiftUI, SwiftData, Speech, AVFAudio, Core Location,
+  PhotosUI, and Foundation Models (through Firebase AI Logic).
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (MIT): generates the Xcode
+  project from `ios/project.yml`. Not shipped in the app.
+- [xcbeautify](https://github.com/cpisciotta/xcbeautify) (MIT): formats CI
+  build logs; preinstalled on the GitHub runner. Not shipped in the app.
 
-The app icon is original, drawn by `tools/make_icon.py`.
+The app icon is original, drawn by `tools/make_icon.py`. It uses the StatLab
+family's colour values (true black, lavender #C095FF, its golf greens). Every
+shape is drawn in that script, with no logo file or font.
 
 ## License
 

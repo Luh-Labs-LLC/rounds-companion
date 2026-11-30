@@ -2,20 +2,20 @@
 
 ## Owner setup (the owner does these; an agent cannot)
 
-Confirm each with the owner at the start of a session; do not assume.
+All rows were done by 2026-11-24; the kill check passed on the owner's iPhone.
 
 | Item | Status | Notes |
 |---|---|---|
-| Devpost registration for #BuildHybridAI, entered as an organization (Luh Labs LLC) | **Done** (owner, 2026-11-23) | Submitter type "Organization", name "Luh Labs LLC" |
-| iPhone on **iOS 27** with Apple Intelligence on and its model downloaded | Confirm | Settings → Apple Intelligence & Siri |
-| Firebase project for this app (not any other product's project), Spark plan | Confirm | AI Logic enabled with the **Gemini Developer API**; App Check enabled |
-| Apple app ID / bundle ID for this app, with the **App Attest** capability | Confirm | `com.getstatlab.roundscompanion` (owner's choice: the StatLab family of apps under Luh Labs LLC). To change it, edit `PRODUCT_BUNDLE_IDENTIFIER` in `ios/project.yml` (the only place it lives) |
-| iOS app registered in the Firebase project, `GoogleService-Info.plist` downloaded | Confirm | Its `BUNDLE_ID` must match the app ID. It goes into a secret, never the repo |
-| App Check: register the iOS app with the **App Attest** provider | Confirm | Firebase console → Security → App Check → Apps. TestFlight builds are Release builds and use App Attest, not the debug provider |
-| The iPhone registered as a device (its UDID) in the developer account | Confirm | Certificates, Identifiers & Profiles → Devices. Automatic signing may refuse to archive with zero registered devices; to be verified on the first CI run |
-| App Store Connect record + TestFlight internal group | Confirm | Internal builds need no App Review |
-| App Store Connect API key for CI | Confirm | Users and Access → Integrations → Team keys. Use the **Admin** role: CI signs with cloud-managed certificates via `-allowProvisioningUpdates`, and lower roles may not be allowed to create them |
-| GitHub Actions secrets (below) | Confirm | The owner adds them in repo Settings → Secrets |
+| Devpost registration for #BuildHybridAI, as an organization (Luh Labs LLC) | Done | Submitter type "Organization" |
+| iPhone on **iOS 27** with Apple Intelligence on and its model downloaded | Done | Settings → Apple Intelligence & Siri |
+| Firebase project for this app, Spark plan | Done | AI Logic on the **Gemini Developer API**; App Check enabled |
+| Apple App ID with the **App Attest** capability | Done | `com.getstatlab.roundscompanion`; it lives only in `PRODUCT_BUNDLE_IDENTIFIER` in `ios/project.yml` |
+| iOS app registered in Firebase, `GoogleService-Info.plist` downloaded | Done | Its `BUNDLE_ID` matches the App ID. It is a secret, never in the repo |
+| App Check: the iOS app registered with **App Attest** | Done | TestFlight builds are Release builds and use App Attest; Debug builds use the debug provider |
+| App Store Connect record ("Rounds by StatLab") + TestFlight internal group | Done | Internal builds need no App Review |
+| App Store Connect API key for CI | Done | Role **App Manager**. It only uploads; it cannot use cloud-managed signing, so CI signs manually (below) |
+| Apple Distribution certificate + App Store profile for this app | Done | Created through the App Store Connect API with the App Manager key: certificate for this app only, profile "Rounds Companion App Store". Both expire 2027-11-24 |
+| GitHub Actions secrets (below) | Done | Set with `gh secret set` |
 
 ## The build path
 
@@ -23,19 +23,18 @@ Agents work on Windows and cannot compile Swift. Builds run on GitHub
 Actions macOS runners (free for public repos), then go to TestFlight:
 
 1. Push to `main` (or run the workflow by hand).
-2. `.github/workflows/ios.yml`, job **compile**: on the `xcode-27` runner
-   (public preview; ships Xcode 27.0, 27.1 and 27.2, workflow selects 27.1),
-   installs XcodeGen, generates the project from `ios/project.yml` with the
-   placeholder Firebase config, and builds for device without signing. Needs
-   no secrets; this is the only compile check agents get.
-3. Job **testflight** (main only): skips with a notice if any secret is
-   missing. Otherwise writes the Firebase config and API key from secrets,
-   archives with automatic signing (`-allowProvisioningUpdates` plus the API
-   key, build number = workflow run number), and exports with
-   `destination=upload`, which uploads to App Store Connect.
-4. The owner installs from TestFlight on the iPhone and reports back.
-
-The owner has a rented Mac over SSH as a fallback if the runner fails.
+2. `.github/workflows/ios.yml`, job **compile** on the `xcode-27` runner
+   (ships Xcode 27.0, 27.1 and 27.2; the workflow selects 27.1):
+   `swift test` for `ios/RoundsKit`, then XcodeGen generates the project from
+   `ios/project.yml` with the placeholder Firebase config and the app is built
+   for device without signing. Needs no secrets.
+3. Job **testflight** (main only; skips with a notice if a secret is missing):
+   installs the distribution certificate into a throwaway keychain and the
+   profile into Xcode's profile folders, writes the Firebase config, archives
+   with **manual** signing (Release config in `ios/project.yml`; build number
+   = workflow run number), and exports with `destination=upload` using the API
+   key. Never switch to cloud signing: it needs an Admin key.
+4. The owner installs from TestFlight on the iPhone.
 
 ## The app on disk
 
@@ -43,7 +42,12 @@ The owner has a rented Mac over SSH as a fallback if the runner fails.
 - `ios/RoundsCompanion/`: SwiftUI sources, asset catalog, and
   `GoogleService-Info.plist.example`. For a local Mac build, put the real
   plist next to the example, then `cd ios && xcodegen generate`.
-- `tools/make_icon.py`: draws the app icon (Pillow).
+- `tools/make_icon.py`: draws the app icon (Pillow), in the StatLab look.
+- `docs/APP_STORE.md`: paste-ready App Store and TestFlight text, privacy
+  answers and screenshot list. Read its "Decide first" section before any
+  public build.
+- `docs/PRIVACY.md`: the privacy policy. Its GitHub URL on `main` is the
+  privacy policy URL in App Store Connect, so it must be pushed first.
 
 ## Secrets contract
 
@@ -52,9 +56,12 @@ Names the workflow expects. Values never appear in the repo, logs or docs.
 | Secret | Contents |
 |---|---|
 | `APPLE_TEAM_ID` | Apple developer team ID |
-| `ASC_KEY_ID` | App Store Connect API key ID |
+| `ASC_KEY_ID` | App Store Connect API key ID (App Manager) |
 | `ASC_ISSUER_ID` | App Store Connect API issuer ID |
 | `ASC_KEY_P8_BASE64` | The `.p8` API key, base64-encoded |
+| `IOS_DIST_P12_BASE64` | Apple Distribution certificate and private key (`.p12`), base64-encoded; the key exists nowhere else |
+| `IOS_DIST_P12_PASSWORD` | Password of that `.p12` |
+| `IOS_PROFILE_BASE64` | The "Rounds Companion App Store" provisioning profile, base64-encoded |
 | `GOOGLE_SERVICE_INFO_PLIST_BASE64` | `GoogleService-Info.plist`, base64-encoded |
 
 The App Check **debug token** is not a CI secret: the debug provider prints
