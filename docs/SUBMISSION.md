@@ -139,6 +139,14 @@ newer) with Apple Intelligence turned on and its model downloaded.
 
 No account or login is needed.
 
+**Chrome companion (no iPhone needed):** open
+<https://statlab-rounds-companion.web.app> in desktop Chrome, tap **Try a
+sample round**, then **Write the debrief** or ask a question. With Gemini Nano
+enabled (Chrome 139+, `chrome://flags/#prompt-api-for-gemini-nano`) the badge
+reads **On-device**; in any other browser the same request falls back to
+Gemini and the badge reads **Cloud**. Switch the inference mode to see all four
+Firebase AI Logic modes.
+
 ## Demo video script (under 3 minutes)
 
 Record on the iPhone with screen recording plus voice-over. Before recording,
@@ -153,5 +161,6 @@ appear in the video).
 | 1:00–1:25 | Control Center: turn on **Airplane Mode** | "Now no signal, like the back nine." |
 | 1:25–1:55 | Mic → speak "seven iron, pushed it right into the bunker" → shot row with On-device badge; one more shot by voice | "Hands-free. Speech and the model both run on the phone. My words always win: the model only fills gaps, and a parser checks it." |
 | 1:55–2:15 | Caddie card → ask "what club from 150?" (On-device) | "Still offline, I can ask my caddie. It answers from my own club distances and the stats the app computed; if it invents a number, the answer is thrown out." |
-| 2:15–2:40 | Airplane Mode off → Summary: Where the AI ran, then Write the debrief (Cloud) | "The summary shows where every call ran. Back online, Gemini writes the full debrief from the same computed facts." |
-| 2:40–2:55 | Summary stats, then the GitHub README | "On-device where it matters, cloud where it helps, and always visible. Open source, built for #BuildHybridAI." |
+| 2:15–2:30 | Airplane Mode off → Summary: Where the AI ran, then Write the debrief (Cloud) | "The summary shows where every call ran. Back online, Gemini writes the full debrief from the same computed facts." |
+| 2:30–2:50 | Share the round → desktop Chrome, Rounds Review: paste, **Write the debrief** → **On-device** (Gemini Nano) badge, then "Only cloud" → **Cloud** | "Back home, the same round opens in Chrome. Firebase AI Logic runs Gemini Nano right in the browser, the same hybrid call on a second platform." |
+| 2:50–2:58 | Summary stats, then the GitHub README | "On-device where it matters, cloud where it helps, and always visible. Open source, built for #BuildHybridAI." |
