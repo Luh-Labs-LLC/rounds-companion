@@ -126,6 +126,14 @@ struct SummaryView: View {
                 Text("Prefer cloud: the debrief covers the whole round, so it runs on Gemini when there is signal and falls back to the on-device model when there is not. Everything above is computed on this phone.")
             }
 
+            Section {
+                ShotMapView(round: round)
+            } header: {
+                Text("Shot map")
+            } footer: {
+                Text("Where each shot was hit from, from the phone's GPS (Apple Maps satellite imagery; no course data). The map needs signal to draw; positions are recorded offline.")
+            }
+
             Section("By hole") {
                 ForEach(holes.filter { !$0.shots.isEmpty }, id: \.number) { hole in
                     LabeledContent("Hole \(hole.number) · par \(hole.par)",
