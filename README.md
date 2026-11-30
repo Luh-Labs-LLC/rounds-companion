@@ -65,6 +65,35 @@ web app's config, then serve `web/public` (for example `npx http-server web/publ
 
 ## How Firebase AI Logic is used
 
+```mermaid
+flowchart LR
+    subgraph Phone["iPhone: works with no signal"]
+        Voice["Voice (Apple Speech, on-device)"] --> Words["Golfer's words"]
+        Words --> Parser["Shorthand parser (code)"]
+        Words --> Hybrid1{"Prefer on-device"}
+        Hybrid1 -->|Apple Intelligence ready| Nano["Apple Foundation Models"]
+        Nano --> Check["Parser + plausibility check"]
+        Parser --> Merge["Shot record: your words win"]
+        Check --> Merge
+        Merge --> Stats["Round stats (code)"]
+        Stats --> Caddie{"Caddie: prefer on-device"}
+        Caddie --> Guard["Number guard"]
+    end
+    subgraph Cloud["Gemini through Firebase AI Logic (App Check)"]
+        Gemini["gemini-3.5-flash-lite"]
+    end
+    Hybrid1 -.->|unavailable| Gemini
+    Photo["Scorecard photo"] --> Hybrid2{"Prefer on-device"}
+    Hybrid2 -.->|on-device takes text only| Gemini
+    Stats --> Debrief{"Debrief: prefer cloud"}
+    Debrief -->|signal| Gemini
+    Debrief -.->|no signal| Nano
+    Gemini --> Guard
+```
+
+Every arrow into a model is a Firebase AI Logic session; the badge on each
+result comes from the SDK's report of which model answered.
+
 All model calls go through [`ios/RoundsCompanion/AI/HybridText.swift`](ios/RoundsCompanion/AI/HybridText.swift).
 Each call opens a fresh session, because the SDK only falls back from
 on-device to cloud while the on-device session has no history:
