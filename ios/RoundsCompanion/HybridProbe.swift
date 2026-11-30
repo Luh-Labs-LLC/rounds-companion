@@ -1,8 +1,9 @@
 import Foundation
 import Observation
 
-/// Diagnostics: one prefer-on-device call and one cloud-only call with a fixed
-/// prompt, to check both paths on a device (the Wednesday kill check ran on this).
+/// Diagnostics: the same fixed prompt in each of the four Firebase AI Logic
+/// inference modes, to check every path on a device (the Wednesday kill check
+/// ran on the prefer-on-device call).
 @MainActor
 @Observable
 final class HybridProbe {
@@ -11,25 +12,19 @@ final class HybridProbe {
     private(set) var isRunning = false
     private(set) var result: AIResult?
     private(set) var errorMessage: String?
+    private(set) var lastMode: InferenceMode?
 
     var onDeviceStatus: String { HybridText.onDeviceStatus }
 
-    func run() async {
-        await perform { try await HybridText.preferOnDevice(prompt: Self.prompt) }
-    }
-
-    func runCloud() async {
-        await perform { try await HybridText.cloudOnly(prompt: Self.prompt, instructions: nil) }
-    }
-
-    private func perform(_ call: () async throws -> AIResult) async {
+    func run(_ mode: InferenceMode = .preferOnDevice) async {
         guard !isRunning else { return }
         isRunning = true
         errorMessage = nil
+        lastMode = mode
         defer { isRunning = false }
 
         do {
-            result = try await call()
+            result = try await HybridText.generate(prompt: Self.prompt, mode: mode)
         } catch {
             result = nil
             errorMessage = String(describing: error)

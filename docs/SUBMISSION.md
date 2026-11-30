@@ -47,8 +47,10 @@ cloud does what the cloud is better at.
   logged distance is closest. Plain math.
 - **A "Where the AI ran" scoreboard** on the summary: shots per source, average
   latency, and how much of the round needed no signal.
-- **A post-round debrief in the cloud.** Back online, Gemini writes three
-  short paragraphs from the whole round.
+- **A post-round debrief, prefer-cloud.** Gemini writes three short paragraphs
+  from the whole round; with no signal, the same session falls back to the
+  on-device model. Diagnostics runs all four inference modes (prefer
+  on-device, prefer cloud, only on-device, only cloud) on demand.
 - **GPS-measured shot distances**, offline, shown with their error margin.
 - **Every AI result shows where it ran** (On-device / Cloud), the model name
   and the latency, from the SDK's own report, never guessed.

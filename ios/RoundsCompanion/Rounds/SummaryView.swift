@@ -101,7 +101,7 @@ struct SummaryView: View {
                 } label: {
                     HStack {
                         Label(round.debriefText == nil ? "Write the debrief" : "Rewrite the debrief",
-                              systemImage: "cloud")
+                              systemImage: "text.alignleft")
                         if isWriting {
                             Spacer()
                             ProgressView()
@@ -112,7 +112,7 @@ struct SummaryView: View {
             } header: {
                 Text("Post-round debrief")
             } footer: {
-                Text("The debrief covers the whole round, so it runs on Gemini in the cloud and needs signal. Everything above is computed on this phone.")
+                Text("Prefer cloud: the debrief covers the whole round, so it runs on Gemini when there is signal and falls back to the on-device model when there is not. Everything above is computed on this phone.")
             }
 
             Section("By hole") {
@@ -152,7 +152,11 @@ struct SummaryView: View {
         defer { isWriting = false }
         let facts = CaddieFacts.roundFacts(for: holes)
         do {
-            let answer = try await HybridText.cloudOnly(prompt: facts, instructions: Self.debriefInstructions)
+            let answer = try await HybridText.generate(
+                prompt: facts,
+                instructions: Self.debriefInstructions,
+                mode: .preferCloud
+            )
             guard CaddieFacts.answerUsesOnlyKnownNumbers(answer.text, facts: facts) else {
                 debriefProblem = "The model's debrief used a number the app didn't compute, so it was discarded. Try again."
                 return
@@ -162,7 +166,7 @@ struct SummaryView: View {
             round.debriefSourceRaw = answer.source.rawValue
             round.debriefLatencyMs = answer.latencyMilliseconds
         } catch {
-            debriefProblem = "Couldn't reach the cloud model; the debrief needs signal. (\(ErrorText.brief(error)))"
+            debriefProblem = "Neither Gemini nor the on-device model could write the debrief. (\(ErrorText.brief(error)))"
         }
     }
 }

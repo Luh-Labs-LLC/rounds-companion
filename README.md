@@ -28,7 +28,7 @@ photo and writing a long debrief of the whole round.
 | **Ask your caddie**: "what club from 150?", offline | **Prefer on-device** (hybrid) | Grounded in the round's computed facts and your own club distances |
 | **Club for a distance** | On-device, plain code | The median of your own logged distances per club |
 | **Scorecard photo → pars and every set of tees with yardages** | **Cloud, by capability** (same hybrid session) | Apple's on-device model takes text only, so the SDK falls back to Gemini and the badge flips to Cloud. You pick your tees; the course is saved on the phone for next time |
-| **Post-round debrief** | **Cloud** (Gemini session) | Whole round, longer writing |
+| **Post-round debrief** | **Prefer cloud** (hybrid, Gemini first) | Whole round, longer writing; with no signal it falls back to the on-device model instead of failing |
 | **GPS-measured shot distance** | On-device (Core Location) | Shown beside your own number, with its ± error |
 | **Round stats**: score, fairways, greens in regulation, putts, penalties, misses by direction | On-device, plain code | No model involved |
 | **"Where the AI ran" scoreboard** | On-device, plain code | Shots per source (On-device / Cloud / Words only), average latency, and how many were logged without signal |
@@ -62,12 +62,27 @@ let ranOnDevice = response.rawResponse.modelVersion == systemModel._modelName
   makes the on-device session throw `unsupportedPromptContent`
   (`FirebaseAI/Sources/Types/Public/Part.swift`), and `HybridModelSession`
   retries on the secondary model.
-- **Debrief** (cloud only): [`Rounds/SummaryView.swift`](ios/RoundsCompanion/Rounds/SummaryView.swift)
+- **Debrief** (prefer cloud): [`Rounds/SummaryView.swift`](ios/RoundsCompanion/Rounds/SummaryView.swift)
 - **App Check**: App Attest in Release and TestFlight builds, the debug
   provider in Debug builds ([`RoundsCompanionApp.swift`](ios/RoundsCompanion/RoundsCompanionApp.swift)).
 - **Diagnostics screen**: one hybrid call with its badge, `modelVersion` and
   latency, plus the on-device model's availability (Apple Intelligence off,
   model downloading, device not eligible).
+
+### Inference modes
+
+The app uses all four Firebase AI Logic inference modes, each for a reason,
+and the Diagnostics screen runs any of them on demand:
+
+| Mode | Session | Used for |
+|---|---|---|
+| **Prefer on-device** | `HybridModel(primary: systemModel, secondary: cloudModel)` | Shot structuring, the caddie read and questions, the scorecard photo (falls back to the cloud by capability) |
+| **Prefer cloud** | `HybridModel(primary: cloudModel, secondary: systemModel)` | The post-round debrief: Gemini with signal, on-device without |
+| **Only on-device** | `generativeModelSession(model: systemModel)` | Diagnostics: proves Apple Intelligence is ready |
+| **Only cloud** | `generativeModelSession(model: cloudModel)` | Diagnostics: proves Gemini and App Check work |
+
+Each result records its mode, the SDK-reported `modelVersion`, the latency and,
+when the model reports it, the token count from `usageMetadata`.
 
 **Why firebase-ios-sdk is pinned to 12.19.3.** Hybrid inference
 (`HybridModel`, `SystemLanguageModel`, `GenerativeModelSession`) shipped in
@@ -118,8 +133,9 @@ newer), with Apple Intelligence turned on.
 4. Turn on **Airplane Mode** and log more shots: they still say **On-device**.
    Tap **Get a read** on the caddie card, or ask it "what club from 150?":
    it works offline too.
-5. Turn Airplane Mode off, open **Round summary**: **Where the AI ran** counts
-   the shots per source. Tap **Write the debrief** (Cloud).
+5. Open **Round summary**: **Where the AI ran** counts the shots per source.
+   Tap **Write the debrief**: Cloud with signal; in Airplane Mode it falls back
+   to On-device.
 
 **Build from source** (needs a Mac with Xcode 27 and your own Firebase project):
 

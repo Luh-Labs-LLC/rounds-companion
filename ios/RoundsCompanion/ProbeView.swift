@@ -11,27 +11,24 @@ struct ProbeView: View {
             }
 
             Section {
-                Button {
-                    Task { await probe.run() }
-                } label: {
-                    HStack {
-                        Text("Run hybrid call")
-                        if probe.isRunning {
-                            Spacer()
-                            ProgressView()
+                ForEach(InferenceMode.allCases, id: \.self) { mode in
+                    Button {
+                        Task { await probe.run(mode) }
+                    } label: {
+                        HStack {
+                            Text(mode == .preferOnDevice ? "Run hybrid call (\(mode.label))" : "Run \(mode.label)")
+                            if probe.isRunning, probe.lastMode == mode {
+                                Spacer()
+                                ProgressView()
+                            }
                         }
                     }
+                    .disabled(probe.isRunning)
                 }
-                .disabled(probe.isRunning)
-
-                Button {
-                    Task { await probe.runCloud() }
-                } label: {
-                    Text("Run cloud-only call (Gemini)")
-                }
-                .disabled(probe.isRunning)
+            } header: {
+                Text("Firebase AI Logic inference modes")
             } footer: {
-                Text("Prompt: \(HybridProbe.prompt) The cloud-only call needs signal and checks Gemini and App Check.")
+                Text("Prompt: \(HybridProbe.prompt) Try each mode in Airplane Mode too: prefer-cloud falls back to the on-device model, only-cloud fails.")
             }
 
             if let result = probe.result {
@@ -47,6 +44,10 @@ struct ProbeView: View {
                     LabeledContent("modelVersion", value: result.modelVersion)
                         .textSelection(.enabled)
                     LabeledContent("Latency", value: "\(result.latencyMilliseconds) ms")
+                    LabeledContent("Mode", value: result.mode.label)
+                    if let tokens = result.totalTokens {
+                        LabeledContent("Tokens (usageMetadata)", value: "\(tokens)")
+                    }
                 }
             }
 

@@ -21,8 +21,31 @@ enum AnswerSource: String, Equatable, Sendable {
     }
 }
 
+/// The four Firebase AI Logic inference modes, each built from the SDK's own
+/// types (firebase-ios-sdk 12.19.3; see the hybrid configuration-options docs).
+enum InferenceMode: String, CaseIterable, Sendable {
+    /// `HybridModel(primary: system, secondary: gemini)`: on-device unless it is
+    /// unavailable or cannot handle the request (for example an image).
+    case preferOnDevice
+    /// `HybridModel(primary: gemini, secondary: system)`: cloud unless offline.
+    case preferCloud
+    /// The system model alone: throws if Apple Intelligence is unavailable.
+    case onlyOnDevice
+    /// Gemini alone: throws without signal.
+    case onlyCloud
+
+    var label: String {
+        switch self {
+        case .preferOnDevice: "Prefer on-device"
+        case .preferCloud: "Prefer cloud"
+        case .onlyOnDevice: "Only on-device"
+        case .onlyCloud: "Only cloud"
+        }
+    }
+}
+
 enum AIConfig {
-    /// Cloud fallback model (Gemini Developer API, no billing required).
+    /// Cloud model (Gemini Developer API, no billing required).
     /// Checked against https://firebase.google.com/docs/ai-logic/models on 2026-11-23.
     static let cloudModelName = "gemini-3.5-flash-lite"
 
@@ -37,23 +60,42 @@ struct AIResult: Sendable {
     let modelVersion: String
     let source: AnswerSource
     let latency: Duration
+    let mode: InferenceMode
+    /// Total tokens from the SDK's `usageMetadata`, when the answering model reports it.
+    let totalTokens: Int?
 
     var latencyMilliseconds: Int {
         Int(Double(latency.components.seconds) * 1000 + Double(latency.components.attoseconds) / 1e15)
     }
+
+    /// "1234 ms · model · 210 tokens · Prefer cloud"
+    var detail: String {
+        var parts = ["\(latencyMilliseconds) ms", modelVersion]
+        if let totalTokens { parts.append("\(totalTokens) tokens") }
+        parts.append(mode.label)
+        return parts.joined(separator: " · ")
+    }
 }
 
-/// Firebase AI Logic hybrid calls. Every call uses a fresh session: a session
-/// answers one request at a time, and the SDK only falls back from on-device
-/// to cloud while the on-device session has no history.
+/// Firebase AI Logic calls. Every call uses a fresh session: a session answers
+/// one request at a time, and the SDK only falls back between models while the
+/// first session has no history.
 enum HybridText {
-    /// Prefer the on-device model; fall back to Gemini in the cloud.
-    nonisolated static func preferOnDevice(prompt: String, instructions: String? = nil) async throws -> AIResult {
-        let (session, systemModelName) = makeSession(instructions: instructions)
+    nonisolated static func generate(
+        prompt: String,
+        instructions: String? = nil,
+        mode: InferenceMode
+    ) async throws -> AIResult {
+        let (session, systemModelName) = makeSession(mode: mode, instructions: instructions)
         let clock = ContinuousClock()
         let start = clock.now
         let response = try await session.respond(to: prompt)
-        return result(response, latency: clock.now - start, systemModelName: systemModelName)
+        return result(response, latency: clock.now - start, systemModelName: systemModelName, mode: mode)
+    }
+
+    /// Prefer the on-device model; fall back to Gemini in the cloud.
+    nonisolated static func preferOnDevice(prompt: String, instructions: String? = nil) async throws -> AIResult {
+        try await generate(prompt: prompt, instructions: instructions, mode: .preferOnDevice)
     }
 
     /// Same hybrid session with a photo. Apple's on-device model accepts text
@@ -61,37 +103,42 @@ enum HybridText {
     /// and the hybrid session retries on Gemini: routing by capability.
     /// (firebase-ios-sdk 12.19.3: Types/Public/Part.swift, HybridModelSession.swift)
     nonisolated static func preferOnDevice(image: UIImage, prompt: String) async throws -> AIResult {
-        let (session, systemModelName) = makeSession(instructions: nil)
+        let (session, systemModelName) = makeSession(mode: .preferOnDevice, instructions: nil)
         let clock = ContinuousClock()
         let start = clock.now
         let response = try await session.respond(to: image, prompt)
-        return result(response, latency: clock.now - start, systemModelName: systemModelName)
+        return result(response, latency: clock.now - start, systemModelName: systemModelName, mode: .preferOnDevice)
     }
 
-    /// Cloud only (Gemini), for the long post-round debrief: no on-device
-    /// attempt, so it needs signal. The SDK's report still drives the badge.
+    /// Cloud only (Gemini).
     nonisolated static func cloudOnly(prompt: String, instructions: String?) async throws -> AIResult {
-        let ai = FirebaseAI.firebaseAI(backend: .googleAI())
-        let cloudModel = ai.geminiModel(name: AIConfig.cloudModelName)
-        let session = ai.generativeModelSession(model: cloudModel, instructions: instructions)
-        let clock = ContinuousClock()
-        let start = clock.now
-        let response = try await session.respond(to: prompt)
-        return result(
-            response,
-            latency: clock.now - start,
-            systemModelName: FirebaseAI.SystemLanguageModel.default._modelName
-        )
+        try await generate(prompt: prompt, instructions: instructions, mode: .onlyCloud)
     }
 
-    nonisolated private static func makeSession(instructions: String?) -> (GenerativeModelSession, String) {
+    nonisolated private static func makeSession(
+        mode: InferenceMode,
+        instructions: String?
+    ) -> (GenerativeModelSession, String) {
         let ai = FirebaseAI.firebaseAI(backend: .googleAI())
         let systemModel = FirebaseAI.SystemLanguageModel.default
         let cloudModel = ai.geminiModel(name: AIConfig.cloudModelName)
-        let session = ai.generativeModelSession(
-            model: HybridModel(primary: systemModel, secondary: cloudModel),
-            instructions: instructions
-        )
+        let session: GenerativeModelSession
+        switch mode {
+        case .preferOnDevice:
+            session = ai.generativeModelSession(
+                model: HybridModel(primary: systemModel, secondary: cloudModel),
+                instructions: instructions
+            )
+        case .preferCloud:
+            session = ai.generativeModelSession(
+                model: HybridModel(primary: cloudModel, secondary: systemModel),
+                instructions: instructions
+            )
+        case .onlyOnDevice:
+            session = ai.generativeModelSession(model: systemModel, instructions: instructions)
+        case .onlyCloud:
+            session = ai.generativeModelSession(model: cloudModel, instructions: instructions)
+        }
         return (session, systemModel._modelName)
     }
 
@@ -101,7 +148,8 @@ enum HybridText {
     nonisolated private static func result(
         _ response: GenerativeModelSession.Response<String>,
         latency: Duration,
-        systemModelName: String
+        systemModelName: String,
+        mode: InferenceMode
     ) -> AIResult {
         let modelVersion = response.rawResponse.modelVersion
         let source: AnswerSource
@@ -112,7 +160,15 @@ enum HybridText {
         } else {
             source = .cloud
         }
-        return AIResult(text: response.content, modelVersion: modelVersion, source: source, latency: latency)
+        let tokens = response.rawResponse.usageMetadata?.totalTokenCount
+        return AIResult(
+            text: response.content,
+            modelVersion: modelVersion,
+            source: source,
+            latency: latency,
+            mode: mode,
+            totalTokens: (tokens ?? 0) > 0 ? tokens : nil
+        )
     }
 
     /// Whether Apple's on-device model can answer right now, in words.

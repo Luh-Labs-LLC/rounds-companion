@@ -35,7 +35,7 @@ struct RootView: View {
                             symbol: "cloud",
                             tint: .blue,
                             title: "In the cloud when it helps",
-                            detail: "Reading a scorecard photo and writing the post-round debrief go to Gemini through Firebase AI Logic."
+                            detail: "Reading a scorecard photo goes to Gemini through Firebase AI Logic. The post-round debrief prefers Gemini and falls back to the phone without signal."
                         )
                         HowItWorksRow(
                             symbol: "checkmark.seal",

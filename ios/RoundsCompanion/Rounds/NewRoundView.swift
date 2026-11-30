@@ -73,7 +73,7 @@ struct NewRoundView: View {
                             SourceBadge(source: scan.source, compact: true)
                         }
                         .font(.footnote)
-                        Text("\(scan.latencyMilliseconds) ms · \(scan.modelVersion)")
+                        Text(scan.detail)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }

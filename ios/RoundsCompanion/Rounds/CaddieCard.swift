@@ -51,7 +51,7 @@ struct CaddieCard: View {
 
             if let result {
                 Text(result.text)
-                Text("\(result.latencyMilliseconds) ms · \(result.modelVersion)")
+                Text(result.detail)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else if let shownFacts {
