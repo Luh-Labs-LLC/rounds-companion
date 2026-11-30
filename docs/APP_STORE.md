@@ -290,10 +290,11 @@ Rewrite What to Test for each build as features land.
 
 ## App icon
 
-Drawn by [tools/make_icon.py](../tools/make_icon.py): a pin whose flag is a
-three-bar chart, in StatLab lavender (#C095FF) on true black, over the
-StatLab golf greens. 1024 × 1024, RGB, no alpha, square corners (iOS applies
-the mask).
+Drawn by [tools/make_icon.py](../tools/make_icon.py) in the style of the
+StatLab Sports Network dark-mode icon: a faceted neon putting green with a
+cup, a purple leaning pin whose pennant is the StatLab red, amber and green
+bars, and a golf ball with the mint trend arrow rising from it, on true black. 1024 × 1024, RGB, no alpha, square corners
+(iOS applies the mask).
 
 ## Character counts
 

@@ -180,9 +180,13 @@ during #BuildHybridAI 2026; none of it comes from other StatLab projects.
 - [xcbeautify](https://github.com/cpisciotta/xcbeautify) (MIT): formats CI
   build logs; preinstalled on the GitHub runner. Not shipped in the app.
 
-The app icon is original, drawn by `tools/make_icon.py`. It uses the StatLab
-family's colour values (true black, lavender #C095FF, its golf greens). Every
-shape is drawn in that script, with no logo file or font.
+The app icon is original, drawn by `tools/make_icon.py`. It follows the style
+of the StatLab Sports Network dark-mode icon (neon purple angular shapes on
+black, red/amber/green bars, a mint trend arrow) so the two read as one
+family, but the Rounds mark is its own: a neon putting green with a cup, a
+pin whose pennant is the three bars, and a golf ball the trend arrow rises from.
+Every shape is drawn in that script; no StatLab logo file, image or font is
+included.
 
 ## License
 

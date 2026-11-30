@@ -42,7 +42,8 @@ Actions macOS runners (free for public repos), then go to TestFlight:
 - `ios/RoundsCompanion/`: SwiftUI sources, asset catalog, and
   `GoogleService-Info.plist.example`. For a local Mac build, put the real
   plist next to the example, then `cd ios && xcodegen generate`.
-- `tools/make_icon.py`: draws the app icon (Pillow), in the StatLab look.
+- `tools/make_icon.py`: draws the app icon (Pillow), in the style of the
+  StatLab Sports Network dark-mode icon.
 - `docs/APP_STORE.md`: paste-ready App Store and TestFlight text, privacy
   answers and screenshot list. Read its "Decide first" section before any
   public build.
