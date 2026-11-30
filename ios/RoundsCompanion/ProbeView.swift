@@ -69,7 +69,14 @@ struct SourceBadge: View {
     var compact = false
 
     var body: some View {
-        Label(source.label, systemImage: symbol)
+        // An explicit icon + text row: `Label` let iOS pick an icon-only layout
+        // inside list rows, which hid the words "On-device" / "Cloud".
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .imageScale(.small)
+            Text(source.label)
+                .lineLimit(1)
+        }
             .font(compact ? .caption.bold() : .subheadline.bold())
             .padding(.horizontal, compact ? 6 : 10)
             .padding(.vertical, compact ? 2 : 4)
