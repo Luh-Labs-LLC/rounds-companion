@@ -27,7 +27,7 @@ photo and writing a long debrief of the whole round.
 | **In-round caddie**: today's miss pattern in two sentences | **Prefer on-device** (hybrid) | Stats computed in code; the model only phrases them |
 | **Ask your caddie**: "what club from 150?", offline | **Prefer on-device** (hybrid) | Grounded in the round's computed facts and your own club distances |
 | **Club for a distance** | On-device, plain code | The median of your own logged distances per club |
-| **Scorecard photo → hole pars** | **Cloud, by capability** (same hybrid session) | Apple's on-device model takes text only, so the SDK falls back to Gemini and the badge flips to Cloud |
+| **Scorecard photo → pars and every set of tees with yardages** | **Cloud, by capability** (same hybrid session) | Apple's on-device model takes text only, so the SDK falls back to Gemini and the badge flips to Cloud. You pick your tees; the course is saved on the phone for next time |
 | **Post-round debrief** | **Cloud** (Gemini session) | Whole round, longer writing |
 | **GPS-measured shot distance** | On-device (Core Location) | Shown beside your own number, with its ± error |
 | **Round stats**: score, fairways, greens in regulation, putts, penalties, misses by direction | On-device, plain code | No model involved |
@@ -90,13 +90,14 @@ The models describe and translate; they never decide a fact.
   **an answer containing any number that is not in the facts is discarded** ([`CaddieFacts`](ios/RoundsKit/Sources/RoundsKit/CaddieFacts.swift)).
   No strokes-gained or benchmark figures.
 - **The scorecard read is validated** ([`ScorecardReader`](ios/RoundsKit/Sources/RoundsKit/ScorecardReader.swift)):
-  only 9 or 18 pars of 3 to 6, totals dropped, unreadable holes flagged for
+  only 9 or 18 pars of 3 to 6 and yardages of 50 to 700, totals dropped, a tee
+  set kept only if it has one yardage per hole, and unreadable holes flagged for
   you to check before the round starts.
 - **GPS distances show their error** ([`ShotMeasure`](ios/RoundsKit/Sources/RoundsKit/ShotMeasure.swift))
   and are never stored as the shot's distance.
 - **Club suggestions are plain math** ([`ClubBook`](ios/RoundsKit/Sources/RoundsKit/ClubBook.swift)):
   the median of your own logged distances, no benchmarks.
-- **56 unit tests** cover all of this and run in CI on every push
+- **60 unit tests** cover all of this and run in CI on every push
   (`swift test` for [`ios/RoundsKit`](ios/RoundsKit)).
 
 ## Try it
@@ -110,7 +111,8 @@ newer), with Apple Intelligence turned on.
 1. Open **Diagnostics** and tap **Run hybrid call**: the badge says
    **On-device** and `modelVersion` is `apple-foundation-models-system-language-model`.
 2. **Start a round.** Tap **Read pars from a scorecard photo** and pick a photo
-   of a scorecard: the pars fill in and the badge says **Cloud**.
+   of a scorecard: the pars and tees fill in and the badge says **Cloud**. Pick
+   your tees; the course is saved for your next round.
 3. On hole 1, tap the mic and say "driver two fifty down the middle". Then type
    `7i 150 right bunker`. Each shot shows its badge and latency.
 4. Turn on **Airplane Mode** and log more shots: they still say **On-device**.

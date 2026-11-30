@@ -22,6 +22,6 @@ struct RoundsCompanionApp: App {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: [Round.self, LoggedShot.self])
+        .modelContainer(for: [Round.self, LoggedShot.self, Course.self])
     }
 }

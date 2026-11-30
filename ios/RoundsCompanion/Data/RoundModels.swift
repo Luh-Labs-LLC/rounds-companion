@@ -10,6 +10,10 @@ final class Round {
     var startedAt: Date = Date()
     var finishedAt: Date?
     var pars: [Int] = []
+    /// The tees played and each hole's yardage from them (0 = unknown).
+    var teeName: String?
+    var holeYards: [Int] = []
+
     /// The cloud debrief, kept once written.
     var debriefText: String?
     var debriefModelVersion: String?
@@ -29,6 +33,12 @@ final class Round {
 
     func par(ofHole number: Int) -> Int {
         pars.indices.contains(number - 1) ? pars[number - 1] : 4
+    }
+
+    /// The hole's yardage from the tees played, if known.
+    func yards(ofHole number: Int) -> Int? {
+        guard holeYards.indices.contains(number - 1), holeYards[number - 1] > 0 else { return nil }
+        return holeYards[number - 1]
     }
 
     func shotsOnHole(_ number: Int) -> [LoggedShot] {
@@ -104,4 +114,28 @@ final class LoggedShot {
     var record: ShotRecord? { try? JSONDecoder().decode(ShotRecord.self, from: recordData) }
 
     var source: AnswerSource { AnswerSource(rawValue: sourceRaw) ?? .unknown }
+}
+
+/// A course saved for later rounds: its pars and every set of tees read from
+/// the scorecard (or entered by hand). Stored on the device only.
+@Model
+final class Course {
+    var id: UUID = UUID()
+    var name: String = ""
+    var pars: [Int] = []
+    /// `[TeeSet]` encoded as JSON.
+    var teesData: Data = Data()
+    var updatedAt: Date = Date()
+
+    init(name: String, pars: [Int], tees: [TeeSet]) {
+        self.name = name
+        self.pars = pars
+        self.teesData = (try? JSONEncoder().encode(tees)) ?? Data()
+        self.updatedAt = Date()
+    }
+
+    var tees: [TeeSet] {
+        get { (try? JSONDecoder().decode([TeeSet].self, from: teesData)) ?? [] }
+        set { teesData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+    }
 }

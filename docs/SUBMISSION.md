@@ -36,10 +36,11 @@ cloud does what the cloud is better at.
 - **An offline caddie.** The app computes your round stats in code; the
   on-device model turns them into a two-sentence read ("your irons are missing
   right; favour the left side of greens").
-- **Scorecard photo → pars, routed to the cloud by capability.** The same
+- **Scorecard photo → pars, tees and yardages, routed to the cloud by capability.** The same
   prefer-on-device session receives the photo. Apple's on-device model takes
   text only, so Firebase AI Logic falls back to Gemini, and the badge visibly
-  flips from On-device to Cloud. No manual course setup.
+  flips from On-device to Cloud. Pick your tees; the course is saved on the
+  phone for next time, so setup happens once.
 - **Ask your caddie, offline.** "What club from 150?" is answered on-device from
   the round's computed facts and your own club distances.
 - **Club for a distance.** Type the yards; the app picks the club whose median
@@ -71,7 +72,7 @@ cloud does what the cloud is better at.
   golfer's words always win. The caddie and the debrief receive a facts sheet
   computed in code, and an answer containing any number that is not in the
   facts is discarded. The scorecard read only accepts 9 or 18 pars of 3 to 6.
-  56 unit tests run on every push.
+  60 unit tests run on every push.
 - **Windows to iPhone, with no Mac.** The app was written on Windows. GitHub
   Actions on an Xcode 27 runner runs the tests, compiles, signs and uploads to
   TestFlight on every push, so each change reached the iPhone in about 15
@@ -125,8 +126,8 @@ newer) with Apple Intelligence turned on and its model downloaded.
 1. Install Rounds by StatLab from TestFlight (link in the form) and open it.
 2. **Diagnostics** → **Run hybrid call**: the badge reads **On-device**.
 3. **Start a round** → **Read pars from a scorecard photo** and pick any
-   scorecard photo: the pars fill in, and the badge reads **Cloud** (the
-   on-device model cannot read images). Tap **Start**.
+   scorecard photo: the pars and tees fill in, and the badge reads **Cloud**
+   (the on-device model cannot read images). Pick your tees and tap **Start**.
 4. On hole 1, tap the mic and say a shot, or tap an example. Each shot shows
    its badge and latency.
 5. Turn on **Airplane Mode** and log more shots, then tap **Get a read** on the

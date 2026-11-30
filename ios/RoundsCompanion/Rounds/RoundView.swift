@@ -37,7 +37,9 @@ struct RoundView: View {
                     Spacer()
                     VStack(spacing: 2) {
                         Text("Hole \(hole)").font(.title2.bold())
-                        Text("Par \(round.par(ofHole: hole)) · \(holeShots.count) logged")
+                        Text("Par \(round.par(ofHole: hole))"
+                             + (round.yards(ofHole: hole).map { " · \($0) y" } ?? "")
+                             + " · \(holeShots.count) logged")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -50,6 +52,9 @@ struct RoundView: View {
                     }
                     .buttonStyle(.borderless)
                     .disabled(hole == round.holeCount)
+                }
+                if let teeName = round.teeName {
+                    LabeledContent("Tees", value: teeName)
                 }
                 LabeledContent("GPS", value: location.statusText)
                 LabeledContent("Round", value: stats.holesPlayed == 0
