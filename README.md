@@ -37,6 +37,32 @@ Every AI result shows an **On-device / Cloud** badge, the model name and the
 latency, all taken from the SDK's own report (`rawResponse.modelVersion`),
 never guessed. A shot saved without any model answer is marked **Words only**.
 
+## Rounds Review: the Chrome companion (web)
+
+**Live: <https://statlab-rounds-companion.web.app>**
+
+Back home, tap **Share** on the iPhone round summary, paste the round into
+Rounds Review in Chrome, and review it on the big screen. The same hybrid
+idea runs on the second platform: **Gemini Nano in Chrome** first, Gemini in
+the cloud when the browser has no on-device model.
+
+| Feature | Where it runs | How |
+|---|---|---|
+| Round dashboard: score, fairways, greens, putts, tee misses, hole by hole | In the page, plain code | Read from the stats the phone computed; no model |
+| **Debrief** and **Ask about this round** | **Any of the four modes** (default prefer on-device) | `getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, inCloudParams: { model: "gemini-3.5-flash-lite" } })`; `initializeDeviceModel()` runs on the first click |
+| On-device / Cloud badge, latency, "Where the AI ran" | In the page | From the SDK's own `response.inferenceSource` (`on_device` / `in_cloud`) |
+| Number guard | In the page, plain code | An answer with a number the app didn't compute is discarded (same rule as RoundsKit) |
+| App Check | reCAPTCHA Enterprise | Enforced for Firebase AI Logic; every request is attested |
+
+Code: [`web/public/app.js`](web/public/app.js) (Firebase AI Logic calls),
+[`web/public/round.js`](web/public/round.js) (parsing, prompts, number guard),
+tests in [`web/test`](web/test) (`node --test web/test/round.test.mjs`).
+On-device inference needs desktop Chrome 139+ with Gemini Nano enabled
+(`chrome://flags/#prompt-api-for-gemini-nano`); any other browser gets the
+cloud fallback, and the badge says so. To run it yourself, copy
+`web/public/firebase-config.example.js` to `firebase-config.js` with your own
+web app's config, then serve `web/public` (for example `npx http-server web/public`).
+
 ## How Firebase AI Logic is used
 
 All model calls go through [`ios/RoundsCompanion/AI/HybridText.swift`](ios/RoundsCompanion/AI/HybridText.swift).
@@ -162,6 +188,9 @@ compiles without signing, then signs and uploads to TestFlight. Details are in
 - [`ios/RoundsCompanion`](ios/RoundsCompanion): the SwiftUI app. Rounds are
   stored with SwiftData on the device, the hybrid calls live in `AI/`, and the
   screens in `Rounds/`.
+- [`web/public`](web/public): Rounds Review, the Chrome companion (plain
+  HTML, CSS and JavaScript modules, no build step), deployed with Firebase
+  Hosting ([`firebase.json`](firebase.json)).
 - [`docs/PLAN.md`](docs/PLAN.md): routing decisions and scope.
   [`docs/PRIVACY.md`](docs/PRIVACY.md): privacy policy.
 
@@ -191,6 +220,9 @@ during #BuildHybridAI 2026; none of it comes from other StatLab projects.
 - [firebase-ios-sdk](https://github.com/firebase/firebase-ios-sdk) 12.19.3
   (Apache 2.0): Firebase AI Logic, App Check and Core, pulled by Swift Package
   Manager.
+- [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) 13.4.0
+  (Apache 2.0): `firebase/app`, `firebase/app-check` and `firebase/ai`, loaded
+  as ES modules from Google's CDN by the web companion.
 - Apple frameworks: SwiftUI, SwiftData, Speech, AVFAudio, Core Location,
   PhotosUI, and Foundation Models (through Firebase AI Logic).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (MIT): generates the Xcode

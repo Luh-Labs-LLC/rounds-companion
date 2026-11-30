@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rounds Review · Chrome companion to Rounds by StatLab</title>
+  <meta name="description" content="Review a golf round in Chrome. Gemini Nano runs on your computer through Firebase AI Logic hybrid inference, with Gemini in the cloud as the fallback.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">⛳</span>
+      <div>
+        <h1>Rounds Review</h1>
+        <p class="tagline">The Chrome companion to <strong>Rounds by StatLab</strong> for iPhone</p>
+      </div>
+    </div>
+    <span id="nano-status" class="nano" data-state="unknown">Checking for Gemini Nano…</span>
+  </header>
+
+  <main>
+    <section class="card intro">
+      <h2>Bring your round to the big screen</h2>
+      <p>
+        On the course, the iPhone app logs shots with Apple's on-device model. Back home, tap
+        <strong>Share</strong> on the round summary, paste it here, and review it with
+        <strong>Gemini Nano running in Chrome</strong>. When this browser has no on-device model,
+        Firebase AI Logic sends the same request to Gemini in the cloud, and the badge says so.
+      </p>
+      <label for="round-input" class="label">Shared round</label>
+      <textarea id="round-input" rows="7" spellcheck="false"
+        placeholder="Rounds by StatLab: Your course&#10;&#10;Holes played: 9&#10;Strokes: …"></textarea>
+      <p id="input-error" class="error" hidden></p>
+      <div class="row">
+        <button id="open-round" class="primary">Open round</button>
+        <button id="load-sample" class="ghost">Try a sample round</button>
+      </div>
+    </section>
+
+    <section id="round" hidden>
+      <div class="card">
+        <div class="round-head">
+          <h2 id="course"></h2>
+          <span class="computed">Stats computed by the app, not the model</span>
+        </div>
+        <div id="tiles" class="tiles"></div>
+        <details class="holes-wrap">
+          <summary>Hole by hole</summary>
+          <table>
+            <thead><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr></thead>
+            <tbody id="holes"></tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Ask about this round</h2>
+        <fieldset id="modes" class="modes">
+          <legend>Firebase AI Logic inference mode</legend>
+          <label><input type="radio" name="mode" value="prefer_on_device" checked> Prefer on-device</label>
+          <label><input type="radio" name="mode" value="only_on_device"> Only on-device</label>
+          <label><input type="radio" name="mode" value="prefer_in_cloud"> Prefer cloud</label>
+          <label><input type="radio" name="mode" value="only_in_cloud"> Only cloud</label>
+        </fieldset>
+        <div class="row">
+          <button id="write-debrief" class="primary">Write the debrief</button>
+        </div>
+        <form id="ask-form" class="ask">
+          <input id="question" type="text" placeholder="Why did my tee shots go right?" autocomplete="off">
+          <button type="submit" class="ghost">Ask</button>
+        </form>
+        <div class="chips">
+          <button type="button" class="chip" data-question="Where did I lose the most strokes?">Where did I lose the most strokes?</button>
+          <button type="button" class="chip" data-question="What should I practice this week?">What should I practice this week?</button>
+          <button type="button" class="chip" data-question="Which club let me down?">Which club let me down?</button>
+        </div>
+        <p class="guard">Every answer is checked in code: if it uses a number the app didn't compute, it is discarded.</p>
+      </div>
+
+      <div id="answers" class="answers"></div>
+
+      <div class="card scoreboard">
+        <h2>Where the AI ran</h2>
+        <div class="board">
+          <div class="slot on-device"><span class="big" id="count-device">0</span><span>On-device · Gemini Nano</span><span class="small" id="avg-device"></span></div>
+          <div class="slot cloud"><span class="big" id="count-cloud">0</span><span>Cloud · Gemini</span><span class="small" id="avg-cloud"></span></div>
+        </div>
+        <p id="privacy" class="privacy"></p>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="foot">
+    Open source · Apache 2.0 · Built for #BuildHybridAI 2026 with Firebase AI Logic hybrid inference.
+    On-device inference needs desktop Chrome 139+ with Gemini Nano enabled; everywhere else it falls back to the cloud.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

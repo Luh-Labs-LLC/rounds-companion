@@ -39,3 +39,7 @@ Thumbs.db
 ios/*.xcodeproj/
 ios/RoundsCompanion/Info.plist
 ios/RoundsCompanion/RoundsCompanion.entitlements
+
+# Web companion config (copy from firebase-config.example.js)
+web/public/firebase-config.js
+.playwright-mcp/
