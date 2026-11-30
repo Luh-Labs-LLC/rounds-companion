@@ -20,6 +20,10 @@ final class LocationTracker: NSObject, CLLocationManagerDelegate {
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.activityType = .fitness
+        // iOS pauses updates when the phone sits still; a golfer standing at the
+        // ball is exactly that case, so keep updates coming while a round is open.
+        manager.pausesLocationUpdatesAutomatically = false
+        manager.distanceFilter = kCLDistanceFilterNone
         authorization = manager.authorizationStatus
     }
 
@@ -34,10 +38,11 @@ final class LocationTracker: NSObject, CLLocationManagerDelegate {
         manager.stopUpdatingLocation()
     }
 
-    /// A fix accurate enough to measure from, no older than 20 seconds.
+    /// A fix accurate enough to measure from, no older than two minutes (standing
+    /// still at the ball produces no new fixes, and the old one is still right).
     var usableFix: GeoFix? {
         guard let fix = latestFix, let date = latestFixDate,
-              Date().timeIntervalSince(date) < 20,
+              Date().timeIntervalSince(date) < 120,
               fix.accuracyMeters >= 0, fix.accuracyMeters <= ShotMeasure.maxAccuracyMeters
         else { return nil }
         return fix

@@ -8,6 +8,7 @@ struct RootView: View {
     @Query(sort: \Round.startedAt, order: .reverse) private var rounds: [Round]
     @State private var path: [Round] = []
     @State private var showingNewRound = false
+    @State private var roundToOpen: Round?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -73,10 +74,18 @@ struct RootView: View {
             .navigationDestination(for: Round.self) { round in
                 RoundView(round: round)
             }
-            .sheet(isPresented: $showingNewRound) {
+            .sheet(isPresented: $showingNewRound, onDismiss: {
+                // Push only after the sheet has gone; pushing while it closes can
+                // be dropped, which left the golfer on the home screen.
+                if let round = roundToOpen {
+                    roundToOpen = nil
+                    path.append(round)
+                }
+            }) {
                 NewRoundView { round in
                     context.insert(round)
-                    path.append(round)
+                    try? context.save()
+                    roundToOpen = round
                 }
             }
         }

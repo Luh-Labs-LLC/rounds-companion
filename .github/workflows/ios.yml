@@ -2,7 +2,7 @@ name: iOS
 
 on:
   push:
-    branches: [main]
+    branches: [main, post-contest]
   pull_request:
   workflow_dispatch:
 
@@ -61,7 +61,7 @@ jobs:
   testflight:
     name: Archive and upload to TestFlight
     needs: compile
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/post-contest')
     runs-on: xcode-27
     timeout-minutes: 60
     env:
