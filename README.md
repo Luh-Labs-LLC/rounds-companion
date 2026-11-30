@@ -242,8 +242,9 @@ course data come from earlier projects. The commit history shows the order:
 5. GPS-measured shot distances.
 6. Scorecard photo with routing by capability.
 7. Cloud post-round debrief.
-8. Club suggestions, Ask your caddie, the "Where the AI ran" scoreboard, all
-   four inference modes, and the live "No signal" banner.
+8. Club suggestions, Ask your caddie (streamed), the "Where the AI ran"
+   scoreboard, all four inference modes, live "No signal" banner, Siri App
+   Intent ("Log a shot in Rounds"), and MapKit satellite shot map.
 9. Rounds Review in Chrome: multi-platform web companion with Gemini Nano
    hybrid inference, App Check (reCAPTCHA Enterprise), 1-tap `#r=` link handoff
    from iOS, hole-by-hole shot details, and club yardage lookup.
@@ -260,8 +261,8 @@ during #BuildHybridAI 2026; none of it comes from other StatLab projects.
 - [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) 13.4.0
   (Apache 2.0): `firebase/app`, `firebase/app-check` and `firebase/ai`, loaded
   as ES modules from Google's CDN by the web companion.
-- Apple frameworks: SwiftUI, SwiftData, Speech, AVFAudio, Core Location,
-  PhotosUI, and Foundation Models (through Firebase AI Logic).
+- Apple frameworks: SwiftUI, SwiftData, MapKit, AppIntents, Speech, AVFAudio,
+  Core Location, PhotosUI, and Foundation Models (through Firebase AI Logic).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (MIT): generates the Xcode
   project from `ios/project.yml`. Not shipped in the app.
 - [xcbeautify](https://github.com/cpisciotta/xcbeautify) (MIT): formats CI

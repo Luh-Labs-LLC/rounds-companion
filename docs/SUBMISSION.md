@@ -14,7 +14,7 @@ your scorecard and writes the debrief, and every result shows where it ran.
 
 **Platform:** Multi-platform — iOS (Apple Foundation Models through Firebase AI Logic) and Web / Chrome (Gemini Nano through Firebase AI Logic)
 
-**Built with:** Swift, SwiftUI, SwiftData, JavaScript, HTML/CSS, Firebase AI Logic (hybrid inference on iOS and Web), Apple Foundation Models, Gemini Nano (Chrome Prompt API), Gemini Developer API (`gemini-3.5-flash-lite`), Firebase App Check (App Attest & reCAPTCHA Enterprise), Firebase Hosting, Apple Speech, Core Location, PhotosUI, GitHub Actions, XcodeGen
+**Built with:** Swift, SwiftUI, SwiftData, MapKit, App Intents (Siri), JavaScript, HTML/CSS, Firebase AI Logic (hybrid inference on iOS and Web), Apple Foundation Models, Gemini Nano (Chrome Prompt API), Gemini Developer API (`gemini-3.5-flash-lite`), Firebase App Check (App Attest & reCAPTCHA Enterprise), Firebase Hosting, Apple Speech, Core Location, PhotosUI, GitHub Actions, XcodeGen
 
 ### Inspiration
 
@@ -71,8 +71,9 @@ cloud does what the cloud is better at.
   a fresh session each time, because the SDK only falls back while the
   on-device session has no history. The badge compares
   `response.rawResponse.modelVersion` with the system model's name. The debrief
-  uses a cloud-only Gemini session. App Check uses App Attest in TestFlight
-  builds.
+  uses a prefer-cloud hybrid session (`HybridModel(primary: gemini, secondary: system)`),
+  and the caddie streams responses via `streamResponse(to:)`. App Check uses App
+  Attest in TestFlight builds.
 - **We read the SDK source, not just the docs.** The hybrid API was removed in
   firebase-ios-sdk 13.0.0, so the app is pinned to 12.19.3, the last release
   with it. The image fallback we rely on is in the SDK's `Part.swift` and
@@ -180,8 +181,9 @@ No account or login is needed.
 ## Demo video script (under 3 minutes)
 
 Record on the iPhone with screen recording plus voice-over. Before recording,
-turn on Do Not Disturb and clear any Live Activities (no third-party logos may
-appear in the video).
+turn on Do Not Disturb, clear any Live Activities (no third-party logos may
+appear in the video), and keep Location **off** if recording indoors at home so
+the summary's MapKit satellite shot map does not show your street/address.
 
 | Time | Show | Say |
 |---|---|---|

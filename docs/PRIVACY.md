@@ -29,7 +29,10 @@ deleting the app deletes everything.
   audio is not sent anywhere and is not stored; only the resulting text is
   saved with the shot.
 - **Location** is used while a round is open, to measure how far each shot
-  went. Positions are saved with your shots on the phone and are never sent.
+  went and place pins on the round summary's shot map. Positions are saved with
+  your shots on the phone and are never sent to our servers; when you view the
+  summary map online, Apple MapKit fetches satellite imagery tiles for that
+  map region.
 - **The caddie card** sends statistics the app computed to the on-device model.
 
 ## The cloud model
