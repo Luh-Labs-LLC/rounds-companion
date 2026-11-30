@@ -25,6 +25,19 @@ struct RoundsCompanionApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Color.accentColor)
         }
-        .modelContainer(for: [Round.self, LoggedShot.self, Course.self])
+        .modelContainer(RoundsStore.container)
     }
+}
+
+/// One SwiftData container for the whole app, shared by the screens and the
+/// Siri intent, so a shot logged with Siri shows up at once on an open round.
+@MainActor
+enum RoundsStore {
+    static let container: ModelContainer = {
+        do {
+            return try ModelContainer(for: Round.self, LoggedShot.self, Course.self)
+        } catch {
+            fatalError("Could not open the rounds store: \(error)")
+        }
+    }()
 }

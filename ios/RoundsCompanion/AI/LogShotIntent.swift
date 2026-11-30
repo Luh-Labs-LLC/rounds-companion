@@ -19,8 +19,8 @@ struct LogShotIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let container = try ModelContainer(for: Round.self, LoggedShot.self, Course.self)
-        let context = container.mainContext
+        // The app's own container, so an open round screen updates at once.
+        let context = RoundsStore.container.mainContext
         var latest = FetchDescriptor<Round>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         latest.fetchLimit = 1
         guard let round = try context.fetch(latest).first else {
