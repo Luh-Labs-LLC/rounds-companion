@@ -35,6 +35,25 @@ final class Round {
         shots.filter { $0.holeNumber == number }.sorted { $0.createdAt < $1.createdAt }
     }
 
+    /// Distances for club suggestions: what the golfer said for each shot, or
+    /// the GPS measurement to the next shot when they didn't say one.
+    func clubSamples() -> [ClubSample] {
+        var samples: [ClubSample] = []
+        for number in pars.indices.map({ $0 + 1 }) {
+            let holeShots = shotsOnHole(number)
+            for (index, shot) in holeShots.enumerated() {
+                guard let record = shot.record else { continue }
+                let measured = index + 1 < holeShots.count
+                    ? ShotMeasure.measure(from: shot.fix, to: holeShots[index + 1].fix)?.yards
+                    : nil
+                if let yards = record.distanceYards ?? measured {
+                    samples.append(ClubSample(club: record.club, yards: yards))
+                }
+            }
+        }
+        return samples
+    }
+
     /// The round as RoundsKit sees it, for stats computed in code.
     func holeScores() -> [HoleScore] {
         pars.indices.map { index in

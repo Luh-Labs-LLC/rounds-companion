@@ -7,6 +7,7 @@ import SwiftUI
 struct RoundView: View {
     @Environment(\.modelContext) private var context
     @Bindable var round: Round
+    @Query private var allRounds: [Round]
 
     @State private var hole = 1
     @State private var entry = ""
@@ -15,10 +16,12 @@ struct RoundView: View {
     @State private var speech = SpeechInput()
     @State private var location = LocationTracker()
     @FocusState private var entryFocused: Bool
+    @State private var targetYards = ""
 
     var body: some View {
         let holeShots = round.shotsOnHole(hole)
         let stats = RoundStats(holes: round.holeScores())
+        let clubBook = ClubBook.distances(from: allRounds.flatMap { $0.clubSamples() })
 
         List {
             Section {
@@ -90,7 +93,38 @@ struct RoundView: View {
             }
 
             Section {
-                CaddieCard(holes: round.holeScores())
+                CaddieCard(holes: round.holeScores(), clubFacts: ClubBook.describe(clubBook))
+            }
+
+            Section {
+                HStack {
+                    TextField("Yards to the target", text: $targetYards)
+                        .keyboardType(.numberPad)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 170)
+                    Spacer()
+                    if let yards = Int(targetYards), let pick = ClubBook.suggest(forYards: yards, in: clubBook) {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(pick.club.shortName).font(.title3.bold())
+                            Text("your typical \(pick.typicalYards) y, \(pick.shots) shot\(pick.shots == 1 ? "" : "s")")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if clubBook.isEmpty {
+                    Text("Log shots with distances (or let GPS measure them) and your clubs appear here.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(clubBook.map { "\($0.club.shortName) \($0.typicalYards)" }.joined(separator: " · "))
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Club for a distance")
+            } footer: {
+                Text("Plain math: the median of your own logged distances per club, across your rounds. No AI, no benchmarks.")
             }
 
             Section {

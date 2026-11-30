@@ -51,6 +51,35 @@ struct SummaryView: View {
             }
 
             Section {
+                let logged = round.shots
+                let onDevice = logged.filter { $0.source == .onDevice }
+                let cloud = logged.filter { $0.source == .cloud }
+                let wordsOnly = logged.filter { $0.source == .notUsed }
+                let offline = onDevice.count + wordsOnly.count
+                HStack {
+                    SourceBadge(source: .onDevice, compact: true)
+                    Spacer()
+                    Text("\(onDevice.count) shots\(Self.averageLatency(onDevice))")
+                }
+                HStack {
+                    SourceBadge(source: .cloud, compact: true)
+                    Spacer()
+                    Text("\(cloud.count) shots\(Self.averageLatency(cloud))")
+                }
+                HStack {
+                    SourceBadge(source: .notUsed, compact: true)
+                    Spacer()
+                    Text("\(wordsOnly.count) shots")
+                }
+                LabeledContent("Logged without needing signal",
+                               value: logged.isEmpty ? "—" : "\(offline) of \(logged.count)")
+            } header: {
+                Text("Where the AI ran")
+            } footer: {
+                Text("From the Firebase AI Logic SDK's own report for each shot. On-device and words-only shots need no connection.")
+            }
+
+            Section {
                 if let text = round.debriefText {
                     HStack {
                         Text("Debrief").font(.headline)
@@ -94,6 +123,27 @@ struct SummaryView: View {
             }
         }
         .navigationTitle("Summary")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ShareLink(item: shareText(holes: holes)) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+        }
+    }
+
+    private func shareText(holes: [HoleScore]) -> String {
+        var text = "Rounds by StatLab: \(round.courseName)\n\n" + CaddieFacts.roundFacts(for: holes)
+        if let debrief = round.debriefText {
+            text += "\n\nDebrief:\n" + debrief
+        }
+        return text
+    }
+
+    private static func averageLatency(_ shots: [LoggedShot]) -> String {
+        let values = shots.compactMap(\.latencyMs)
+        guard !values.isEmpty else { return "" }
+        return " · avg \(values.reduce(0, +) / values.count) ms"
     }
 
     private func writeDebrief(holes: [HoleScore]) async {
