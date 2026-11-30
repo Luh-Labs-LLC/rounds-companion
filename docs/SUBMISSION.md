@@ -40,6 +40,12 @@ cloud does what the cloud is better at.
   prefer-on-device session receives the photo. Apple's on-device model takes
   text only, so Firebase AI Logic falls back to Gemini, and the badge visibly
   flips from On-device to Cloud. No manual course setup.
+- **Ask your caddie, offline.** "What club from 150?" is answered on-device from
+  the round's computed facts and your own club distances.
+- **Club for a distance.** Type the yards; the app picks the club whose median
+  logged distance is closest. Plain math.
+- **A "Where the AI ran" scoreboard** on the summary: shots per source, average
+  latency, and how much of the round needed no signal.
 - **A post-round debrief in the cloud.** Back online, Gemini writes three
   short paragraphs from the whole round.
 - **GPS-measured shot distances**, offline, shown with their error margin.
@@ -65,7 +71,7 @@ cloud does what the cloud is better at.
   golfer's words always win. The caddie and the debrief receive a facts sheet
   computed in code, and an answer containing any number that is not in the
   facts is discarded. The scorecard read only accepts 9 or 18 pars of 3 to 6.
-  50 unit tests run on every push.
+  56 unit tests run on every push.
 - **Windows to iPhone, with no Mac.** The app was written on Windows. GitHub
   Actions on an Xcode 27 runner runs the tests, compiles, signs and uploads to
   TestFlight on every push, so each change reached the iPhone in about 15
@@ -124,8 +130,9 @@ newer) with Apple Intelligence turned on and its model downloaded.
 4. On hole 1, tap the mic and say a shot, or tap an example. Each shot shows
    its badge and latency.
 5. Turn on **Airplane Mode** and log more shots, then tap **Get a read** on the
-   caddie card: both still run **On-device**.
-6. Turn Airplane Mode off → **Round summary** → **Write the debrief** (Cloud).
+   caddie card, or ask it "what club from 150?": both still run **On-device**.
+6. Turn Airplane Mode off → **Round summary**: **Where the AI ran** shows the
+   routing in numbers. Tap **Write the debrief** (Cloud).
 
 No account or login is needed.
 
@@ -142,6 +149,6 @@ appear in the video).
 | 0:35–1:00 | Start a round → scorecard photo → Cloud badge, pars filled | "A scorecard photo goes through the same session. The on-device model can't read images, so Firebase routes it to Gemini, and the badge flips to Cloud." |
 | 1:00–1:25 | Control Center: turn on **Airplane Mode** | "Now no signal, like the back nine." |
 | 1:25–1:55 | Mic → speak "seven iron, pushed it right into the bunker" → shot row with On-device badge; one more shot by voice | "Hands-free. Speech and the model both run on the phone. My words always win: the model only fills gaps, and a parser checks it." |
-| 1:55–2:15 | Caddie card → Get a read (On-device) | "The caddie only phrases stats the app computed. If it invents a number, its answer is thrown out." |
-| 2:15–2:40 | Airplane Mode off → Summary → Write the debrief (Cloud) | "Back online, Gemini writes the full debrief from the same computed facts." |
+| 1:55–2:15 | Caddie card → ask "what club from 150?" (On-device) | "Still offline, I can ask my caddie. It answers from my own club distances and the stats the app computed; if it invents a number, the answer is thrown out." |
+| 2:15–2:40 | Airplane Mode off → Summary: Where the AI ran, then Write the debrief (Cloud) | "The summary shows where every call ran. Back online, Gemini writes the full debrief from the same computed facts." |
 | 2:40–2:55 | Summary stats, then the GitHub README | "On-device where it matters, cloud where it helps, and always visible. Open source, built for #BuildHybridAI." |

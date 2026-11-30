@@ -23,6 +23,29 @@ struct RootView: View {
                     Text("Log shots by typing shorthand like “7i 162 right bunker” or plain words. Everything stays on this phone and works without signal.")
                 }
 
+                if rounds.isEmpty {
+                    Section("How Rounds works") {
+                        HowItWorksRow(
+                            symbol: "iphone",
+                            tint: .green,
+                            title: "On your phone, no signal needed",
+                            detail: "Voice logging, shot structuring, the caddie and GPS distances run on this iPhone with Apple's on-device model."
+                        )
+                        HowItWorksRow(
+                            symbol: "cloud",
+                            tint: .blue,
+                            title: "In the cloud when it helps",
+                            detail: "Reading a scorecard photo and writing the post-round debrief go to Gemini through Firebase AI Logic."
+                        )
+                        HowItWorksRow(
+                            symbol: "checkmark.seal",
+                            tint: .orange,
+                            title: "Your numbers, never the model's",
+                            detail: "Stats are computed in code. Every AI result shows where it ran."
+                        )
+                    }
+                }
+
                 if !rounds.isEmpty {
                     Section("Rounds") {
                         ForEach(rounds) { round in
@@ -75,6 +98,27 @@ struct RoundRow: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
         }
+    }
+}
+
+struct HowItWorksRow: View {
+    let symbol: String
+    let tint: Color
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(tint)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.bold())
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 

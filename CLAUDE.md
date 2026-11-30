@@ -5,8 +5,15 @@ deadline, the routing table and the schedule. Then
 [docs/SETUP.md](docs/SETUP.md): owner setup, the build path, the secrets
 contract and the reference docs.
 
-## Start here (state as of 2026-11-23)
+## Start here (state as of 2026-11-30, submission day)
 
+- **Submitted features (builds up to 0.1.0 (16)).** Rounds with SwiftData,
+  voice logging (on-device speech), hybrid shot structuring with parser
+  merge, caddie read and "ask your caddie" (prefer on-device, number guard),
+  club suggestions (plain math), GPS-measured distances, scorecard photo
+  (cloud by capability), cloud debrief, "Where the AI ran" scoreboard,
+  Diagnostics with hybrid and cloud-only calls. The repo freezes at
+  2:00 PM PT on 2026-11-30.
 - **Kill check passed (2026-11-23).** TestFlight build 0.1.0 (6) ran the
   hybrid call on the owner's iPhone: badge On-device, `modelVersion`
   `apple-foundation-models-system-language-model`, ~2.4 s, also in Airplane Mode.

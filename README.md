@@ -25,10 +25,13 @@ photo and writing a long debrief of the whole round.
 | **Voice logging**: speak the shot, hands-free | On-device (Apple Speech) | Recognition is forced on-device (`requiresOnDeviceRecognition`), so it works in Airplane Mode |
 | **Shot structuring**: words or shorthand → `{club, yards, direction, outcome, lie, notes}` | **Prefer on-device** (Firebase AI Logic hybrid) | The model rewrites the words as shorthand; a deterministic parser checks it (see Guardrails) |
 | **In-round caddie**: today's miss pattern in two sentences | **Prefer on-device** (hybrid) | Stats computed in code; the model only phrases them |
+| **Ask your caddie**: "what club from 150?", offline | **Prefer on-device** (hybrid) | Grounded in the round's computed facts and your own club distances |
+| **Club for a distance** | On-device, plain code | The median of your own logged distances per club |
 | **Scorecard photo → hole pars** | **Cloud, by capability** (same hybrid session) | Apple's on-device model takes text only, so the SDK falls back to Gemini and the badge flips to Cloud |
 | **Post-round debrief** | **Cloud** (Gemini session) | Whole round, longer writing |
 | **GPS-measured shot distance** | On-device (Core Location) | Shown beside your own number, with its ± error |
 | **Round stats**: score, fairways, greens in regulation, putts, penalties, misses by direction | On-device, plain code | No model involved |
+| **"Where the AI ran" scoreboard** | On-device, plain code | Shots per source (On-device / Cloud / Words only), average latency, and how many were logged without signal |
 
 Every AI result shows an **On-device / Cloud** badge, the model name and the
 latency, all taken from the SDK's own report (`rawResponse.modelVersion`),
@@ -53,7 +56,7 @@ let ranOnDevice = response.rawResponse.modelVersion == systemModel._modelName
 ```
 
 - **Shot logging**: [`AI/ShotLogger.swift`](ios/RoundsCompanion/AI/ShotLogger.swift)
-- **Caddie**: [`Rounds/CaddieCard.swift`](ios/RoundsCompanion/Rounds/CaddieCard.swift)
+- **Caddie read and Ask your caddie**: [`Rounds/CaddieCard.swift`](ios/RoundsCompanion/Rounds/CaddieCard.swift)
 - **Scorecard photo** (routing by capability): [`Rounds/NewRoundView.swift`](ios/RoundsCompanion/Rounds/NewRoundView.swift).
   We read the SDK source to confirm the behaviour: a non-text prompt part
   makes the on-device session throw `unsupportedPromptContent`
@@ -83,15 +86,17 @@ The models describe and translate; they never decide a fact.
   ([`ShotMerge`](ios/RoundsKit/Sources/RoundsKit/ShotMerge.swift)). If the model
   fails or is unavailable, the shot is saved from your words alone.
 - **Stats are computed in code** ([`RoundStats`](ios/RoundsKit/Sources/RoundsKit/RoundStats.swift)).
-  The caddie and the debrief receive a facts sheet, and **an answer containing
-  any number that is not in the facts is discarded** ([`CaddieFacts`](ios/RoundsKit/Sources/RoundsKit/CaddieFacts.swift)).
+  The caddie (read and questions) and the debrief receive a facts sheet, and
+  **an answer containing any number that is not in the facts is discarded** ([`CaddieFacts`](ios/RoundsKit/Sources/RoundsKit/CaddieFacts.swift)).
   No strokes-gained or benchmark figures.
 - **The scorecard read is validated** ([`ScorecardReader`](ios/RoundsKit/Sources/RoundsKit/ScorecardReader.swift)):
   only 9 or 18 pars of 3 to 6, totals dropped, unreadable holes flagged for
   you to check before the round starts.
 - **GPS distances show their error** ([`ShotMeasure`](ios/RoundsKit/Sources/RoundsKit/ShotMeasure.swift))
   and are never stored as the shot's distance.
-- **50 unit tests** cover all of this and run in CI on every push
+- **Club suggestions are plain math** ([`ClubBook`](ios/RoundsKit/Sources/RoundsKit/ClubBook.swift)):
+  the median of your own logged distances, no benchmarks.
+- **56 unit tests** cover all of this and run in CI on every push
   (`swift test` for [`ios/RoundsKit`](ios/RoundsKit)).
 
 ## Try it
@@ -109,9 +114,10 @@ newer), with Apple Intelligence turned on.
 3. On hole 1, tap the mic and say "driver two fifty down the middle". Then type
    `7i 150 right bunker`. Each shot shows its badge and latency.
 4. Turn on **Airplane Mode** and log more shots: they still say **On-device**.
-   Tap **Get a read** on the caddie card: it works offline too.
-5. Turn Airplane Mode off, open **Round summary** and tap **Write the debrief**
-   (Cloud).
+   Tap **Get a read** on the caddie card, or ask it "what club from 150?":
+   it works offline too.
+5. Turn Airplane Mode off, open **Round summary**: **Where the AI ran** counts
+   the shots per source. Tap **Write the debrief** (Cloud).
 
 **Build from source** (needs a Mac with Xcode 27 and your own Firebase project):
 
@@ -155,6 +161,8 @@ course data come from earlier projects. The commit history shows the order:
 5. GPS-measured shot distances.
 6. Scorecard photo with routing by capability.
 7. Cloud post-round debrief.
+8. Club suggestions, Ask your caddie, the "Where the AI ran" scoreboard, and
+   sharing a round.
 
 Rounds Companion is part of the StatLab family of apps from Luh Labs LLC and
 will later link into StatLab Sports Network. All code in this repo was written

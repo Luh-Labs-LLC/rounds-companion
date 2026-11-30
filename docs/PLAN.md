@@ -106,12 +106,15 @@ and uploads to TestFlight. Agents on Windows cannot compile Swift locally.
 | Sun Nov 29 | Final fixes; record the video (under 3 min, YouTube, English) | |
 | Mon Nov 30 | Submit by noon PT; freeze the repo | |
 
-## Submission checklist
+## Submission checklist (status 2026-11-30)
 
-- [ ] Public repo, Apache 2.0 detected in the About section
-- [ ] Firebase AI Logic imported **and called** at runtime (not just named in the README)
-- [ ] README: value proposition, how Firebase AI Logic is used, setup, testing instructions
-- [ ] Summary of what was built during the contest; any pre-existing code disclosed
-- [ ] Demo video on YouTube, under 3 minutes, showing it running on the phone and the airplane-mode switch
-- [ ] Test build link (public TestFlight if beta review clears), otherwise build instructions
-- [ ] No keys, secrets or personal data anywhere in the repo or form
+- [x] Public repo, Apache 2.0 detected in the About section
+- [x] Firebase AI Logic imported **and called** at runtime (hybrid sessions in `ios/RoundsCompanion/AI/HybridText.swift`)
+- [x] README: value proposition, how Firebase AI Logic is used, setup, testing instructions
+- [x] Summary of what was built during the contest; no pre-existing code (README, `docs/SUBMISSION.md`)
+- [ ] Demo video on YouTube, under 3 minutes, showing it running on the phone and the airplane-mode switch (owner; script in `docs/SUBMISSION.md`)
+- [ ] Public TestFlight link in the Devpost form (owner; external group with the latest build)
+- [x] No keys, secrets or personal data in the repo
+
+Cut for the contest: the Chrome web companion, Firestore sync, maps and
+"plays like" adjustments (no course data, and no honest way to compute them).
