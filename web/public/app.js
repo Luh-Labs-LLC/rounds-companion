@@ -68,6 +68,9 @@ const els = {
   load: $("load-sample"),
   open: $("open-round"),
   inputError: $("input-error"),
+  intro: $("intro"),
+  newRound: $("new-round"),
+  roundCaption: $("round-caption"),
   roundSection: $("round"),
   course: $("course"),
   tiles: $("tiles"),
@@ -132,34 +135,51 @@ function showRound(text) {
   }
   const s = round.stats;
   els.course.textContent = round.course;
+  els.roundCaption.textContent = `Round summary · ${s.holesPlayed} holes`;
   els.tiles.replaceChildren(
-    tile("Score", s.strokes != null ? `${s.strokes}` : "–", s.toPar ? `${s.toPar} · par ${s.par}` : ""),
-    tile("Fairways", s.fairways ? `${s.fairways.hit}/${s.fairways.of}` : "–", "tee shots on par 4s and 5s"),
-    tile("Greens", s.greens ? `${s.greens.hit}/${s.greens.of}` : "–", "in regulation"),
-    tile("Putts", s.putts ?? "–", `${s.holesPlayed} holes`),
-    tile("Tee misses", s.teeMisses ?? "none", "by direction"),
+    stat("Score", s.strokes ?? "–", s.toPar),
+    stat("Fairways", s.fairways ? `${s.fairways.hit}/${s.fairways.of}` : "–"),
+    stat("Greens", s.greens ? `${s.greens.hit}/${s.greens.of}` : "–"),
+    stat("Putts", s.putts ?? "–"),
   );
   els.holes.replaceChildren(
     ...round.holes.map((h) => {
       const tr = document.createElement("tr");
       const diff = h.strokes - h.par;
-      tr.innerHTML = `<td>${h.number}</td><td>${h.par}</td><td class="${diff < 0 ? "under" : diff > 0 ? "over" : ""}">${h.strokes}</td><td class="shots"></td>`;
-      tr.querySelector(".shots").textContent = h.shots.join("  ·  ");
+      const putts = h.shots.filter((x) => x.startsWith("Putter")).length;
+      const misses = h.shots
+        .filter((x) => !x.startsWith("Putter"))
+        .flatMap((x) => x.split(" · ").filter((part) => ["left", "right", "short", "long"].includes(part)));
+      for (const [text, cls] of [
+        [h.number], [h.par], [h.strokes, diff < 0 ? "under" : diff > 0 ? "over" : ""], [putts], [misses.join(", ") || "—"],
+      ]) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (cls) td.className = cls;
+        tr.append(td);
+      }
       return tr;
     }),
   );
   els.answers.replaceChildren();
+  els.intro.hidden = true;
   els.roundSection.hidden = false;
-  els.roundSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function tile(label, value, sub) {
+function stat(label, value, toPar) {
   const div = document.createElement("div");
-  div.className = "tile";
-  div.innerHTML = `<span class="tile-label"></span><span class="tile-value"></span><span class="tile-sub"></span>`;
-  div.querySelector(".tile-label").textContent = label;
-  div.querySelector(".tile-value").textContent = value;
-  div.querySelector(".tile-sub").textContent = sub;
+  div.className = "stat";
+  div.innerHTML = `<div class="stat-label"></div><div class="stat-value"></div>`;
+  div.querySelector(".stat-label").textContent = label;
+  const v = div.querySelector(".stat-value");
+  v.textContent = String(value);
+  if (toPar) {
+    const span = document.createElement("span");
+    span.className = toPar.startsWith("+") ? "over" : toPar === "even" ? "even" : "under";
+    span.textContent = ` ${toPar}`;
+    v.append(span);
+  }
   return div;
 }
 
@@ -190,7 +210,7 @@ function answerCard(title, modeLabel) {
   const article = document.createElement("article");
   article.className = "answer pending";
   article.innerHTML = `
-    <header><h3></h3><span class="badge">Thinking…</span></header>
+    <header><h3></h3><span class="pill">Thinking…</span></header>
     <p class="answer-text"></p>
     <footer class="meta"></footer>`;
   article.querySelector("h3").textContent = title;
@@ -201,7 +221,8 @@ function answerCard(title, modeLabel) {
     finish({ source, ms, text, ok }) {
       const onDevice = source === InferenceSource.ON_DEVICE;
       article.className = `answer ${onDevice ? "on-device" : "cloud"}`;
-      const badge = article.querySelector(".badge");
+      const badge = article.querySelector(".pill");
+      badge.className = `pill ${onDevice ? "device" : "cloud"}`;
       badge.textContent = onDevice ? "On-device" : "Cloud";
       article.querySelector(".meta").textContent = [
         onDevice ? "Gemini Nano in Chrome" : `Gemini (${CLOUD_MODEL})`,
@@ -220,7 +241,8 @@ function answerCard(title, modeLabel) {
     },
     fail(err) {
       article.className = "answer failed";
-      article.querySelector(".badge").textContent = "No answer";
+      article.querySelector(".pill").className = "pill failed";
+      article.querySelector(".pill").textContent = "No answer";
       article.querySelector(".answer-text").textContent = friendlyError(err);
     },
   };
@@ -238,9 +260,10 @@ function friendlyError(err) {
 function updateScoreboard() {
   const d = tally[InferenceSource.ON_DEVICE];
   const c = tally[InferenceSource.IN_CLOUD];
-  const avg = (xs) => (xs.length ? `avg ${Math.round(xs.reduce((a, b) => a + b, 0) / xs.length)} ms` : "");
-  els.onDeviceCount.textContent = d.length;
-  els.cloudCount.textContent = c.length;
+  const avg = (xs) => (xs.length ? ` · ${(xs.reduce((a, b) => a + b, 0) / xs.length / 1000).toFixed(1)} s` : "");
+  const count = (n) => `${n} answer${n === 1 ? "" : "s"}`;
+  els.onDeviceCount.textContent = count(d.length);
+  els.cloudCount.textContent = count(c.length);
   els.avgDevice.textContent = avg(d);
   els.avgCloud.textContent = avg(c);
   els.privacy.textContent = c.length
@@ -255,6 +278,11 @@ els.load.addEventListener("click", () => {
   initDeviceModelOnGesture();
   els.input.value = SAMPLE_ROUND;
   showRound(SAMPLE_ROUND);
+});
+els.newRound.addEventListener("click", () => {
+  els.roundSection.hidden = true;
+  els.intro.hidden = false;
+  els.input.focus();
 });
 els.open.addEventListener("click", () => {
   initDeviceModelOnGesture();
