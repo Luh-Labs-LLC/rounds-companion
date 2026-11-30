@@ -87,7 +87,12 @@ struct RoundView: View {
                         )
                     }
                     .onDelete { offsets in
-                        for index in offsets { context.delete(holeShots[index]) }
+                        for index in offsets {
+                            let shot = holeShots[index]
+                            round.shots.removeAll { $0.id == shot.id }
+                            context.delete(shot)
+                        }
+                        try? context.save()
                     }
                 }
             }
@@ -232,8 +237,11 @@ struct RoundView: View {
                 return
             }
             let shot = LoggedShot(holeNumber: holeNumber, rawText: text, record: record, ai: outcome.ai, fix: fix)
+            // Append through the round's relationship (so the hole list updates at
+            // once) and save immediately, rather than relying on the inverse.
             context.insert(shot)
-            shot.round = round
+            round.shots.append(shot)
+            try? context.save()
             entry = ""
             if outcome.ai == nil {
                 message = "Saved from your words only; the model didn't answer."
