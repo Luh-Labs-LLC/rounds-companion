@@ -1,5 +1,6 @@
 import RoundsKit
 import SwiftUI
+import UIKit
 
 /// Round statistics, all computed in code from the logged shots, plus the
 /// cloud debrief once there is signal.
@@ -8,6 +9,7 @@ struct SummaryView: View {
 
     @State private var isWriting = false
     @State private var debriefProblem: String?
+    @State private var copiedWebLink = false
     @State private var connectivity = Connectivity()
 
     static let debriefInstructions = """
@@ -130,6 +132,27 @@ struct SummaryView: View {
                                    value: "\(hole.strokes) (\(ScoreText.toPar(hole.strokes - hole.par)))")
                 }
             }
+
+            if stats.holesPlayed > 0, let reviewURL = webReviewURL(holes: holes) {
+                Section {
+                    ShareLink(item: reviewURL) {
+                        Label("Share Rounds Review link", systemImage: "safari")
+                    }
+                    Button {
+                        UIPasteboard.general.string = reviewURL.absoluteString
+                        copiedWebLink = true
+                    } label: {
+                        Label(
+                            copiedWebLink ? "Copied link for Chrome" : "Copy link for Chrome",
+                            systemImage: copiedWebLink ? "checkmark" : "doc.on.doc"
+                        )
+                    }
+                } header: {
+                    Text("Rounds Review (Chrome)")
+                } footer: {
+                    Text("Opens this round in the Chrome web companion (Gemini Nano). The round is encoded in the link fragment and stays on your devices until you run a cloud call.")
+                }
+            }
         }
         .navigationTitle("Summary")
         .toolbar {
@@ -147,6 +170,15 @@ struct SummaryView: View {
             text += "\n\nDebrief:\n" + debrief
         }
         return text
+    }
+
+    private func webReviewURL(holes: [HoleScore]) -> URL? {
+        let encoded = Data(shareText(holes: holes).utf8)
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return URL(string: "https://statlab-rounds-companion.web.app/#r=\(encoded)")
     }
 
     private static func averageLatency(_ shots: [LoggedShot]) -> String {
