@@ -173,7 +173,7 @@ The models describe and translate; they never decide a fact.
   and are never stored as the shot's distance.
 - **Club suggestions are plain math** ([`ClubBook`](ios/RoundsKit/Sources/RoundsKit/ClubBook.swift)):
   the median of your own logged distances, no benchmarks.
-- **77 unit tests** cover all of this (`67` Swift tests in [`ios/RoundsKit`](ios/RoundsKit) run in CI on every push via `swift test`, plus `10` JS tests in [`web/test`](web/test) via `node --test`).
+- **70 unit tests** cover all of this (`60` Swift tests in [`ios/RoundsKit`](ios/RoundsKit) run in CI on every push via `swift test`, plus `10` JS tests in [`web/test`](web/test) via `node --test`).
 
 ## Try it
 

@@ -83,7 +83,7 @@ cloud does what the cloud is better at.
   golfer's words always win. The caddie and the debrief receive a facts sheet
   computed in code, and an answer containing any number that is not in the
   facts is discarded. The scorecard read only accepts 9 or 18 pars of 3 to 6.
-  77 unit tests (67 Swift in RoundsKit, 10 JS in web/test) verify parsers,
+  70 unit tests (60 Swift in RoundsKit, 10 JS in web/test) verify parsers,
   stats, club math, and number-guard logic.
 - **Two platforms, one hybrid architecture.** On iOS (`firebase-ios-sdk` 12.19.3)
   the primary model is `SystemLanguageModel.default`; on Chrome (`firebase` 13.4.0)
