@@ -86,6 +86,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.getstatlab.roundscompanion
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # StatLab lavender (#C095FF), the same accent as StatLab Sports Network.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
       configs:
         # Release (TestFlight/App Store) signs manually with the team's Apple

@@ -21,6 +21,9 @@ struct RoundsCompanionApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // The StatLab look: true black, lavender accent (AccentColor asset).
+                .preferredColorScheme(.dark)
+                .tint(Color.accentColor)
         }
         .modelContainer(for: [Round.self, LoggedShot.self, Course.self])
     }
