@@ -56,7 +56,23 @@ struct RoundView: View {
 
             Section("Shots") {
                 if holeShots.isEmpty {
-                    Text("No shots on this hole yet.").foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("No shots on this hole yet. Tap the mic and say the shot, or tap an example:")
+                            .foregroundStyle(.secondary)
+                        ForEach(Self.examples, id: \.self) { example in
+                            Button {
+                                entry = example
+                            } label: {
+                                Text(example)
+                                    .font(.footnote)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(Color.accentColor.opacity(0.12), in: Capsule())
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                    .padding(.vertical, 4)
                 } else {
                     ForEach(Array(holeShots.enumerated()), id: \.element.id) { index, shot in
                         ShotRow(
@@ -188,8 +204,28 @@ struct RoundView: View {
             if outcome.ai == nil {
                 message = "Saved from your words only; the model didn't answer."
             }
+            // Holed out: show the hole's score and move to the next hole.
+            if record.outcome == .holed {
+                let strokes = round.holeScores().first { $0.number == holeNumber }?.strokes ?? 0
+                let par = round.par(ofHole: holeNumber)
+                var note = "Hole \(holeNumber): \(strokes) (\(ScoreText.toPar(strokes - par)))."
+                if holeNumber < round.holeCount, hole == holeNumber {
+                    hole = holeNumber + 1
+                    note += " On to hole \(holeNumber + 1)."
+                } else if holeNumber == round.holeCount {
+                    note += " Round complete: open the summary for the debrief."
+                }
+                message = note
+            }
         }
     }
+
+    static let examples = [
+        "driver 250 fairway",
+        "7 iron, pushed it right into the bunker",
+        "pw 95 green",
+        "putter, holed it",
+    ]
 }
 
 struct ShotRow: View {
