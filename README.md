@@ -25,13 +25,15 @@ photo and writing a long debrief of the whole round.
 | Feature | Where it runs | How |
 |---|---|---|
 | **Voice logging**: speak the shot, hands-free | On-device (Apple Speech) | Recognition is forced on-device (`requiresOnDeviceRecognition`), so it works in Airplane Mode |
+| **Siri**: "Log a shot in Rounds" | App Intent → **prefer on-device** (hybrid) | Siri asks for the shot; it goes through the same parser and model merge, is saved to the hole in play, and Siri reads back where the AI ran |
 | **Shot structuring**: words or shorthand → `{club, yards, direction, outcome, lie, notes}` | **Prefer on-device** (Firebase AI Logic hybrid) | The model rewrites the words as shorthand; a deterministic parser checks it (see Guardrails) |
 | **In-round caddie**: today's miss pattern in two sentences | **Prefer on-device** (hybrid) | Stats computed in code; the model only phrases them |
-| **Ask your caddie**: "what club from 150?", offline | **Prefer on-device** (hybrid) | Grounded in the round's computed facts and your own club distances |
+| **Ask your caddie**: "what club from 150?", offline | **Prefer on-device** (hybrid), **streamed** | The answer appears as the on-device model writes it (`streamResponse`); grounded in the round's computed facts and your own club distances |
 | **Club for a distance** | On-device, plain code | The median of your own logged distances per club |
 | **Scorecard photo → pars and every set of tees with yardages** | **Cloud, by capability** (same hybrid session) | Apple's on-device model takes text only, so the SDK falls back to Gemini and the badge flips to Cloud. You pick your tees; the course is saved on the phone for next time |
 | **Post-round debrief** | **Prefer cloud** (hybrid, Gemini first) | Whole round, longer writing; with no signal it falls back to the on-device model instead of failing |
 | **GPS-measured shot distance** | On-device (Core Location) | Shown beside your own number, with its ± error |
+| **Satellite shot map** | Apple MapKit (no API key) | Each hole's shots as numbered pins from the recorded GPS positions; imagery needs signal |
 | **Round stats**: score, fairways, greens in regulation, putts, penalties, misses by direction | On-device, plain code | No model involved |
 | **"Where the AI ran" scoreboard** | On-device, plain code | Shots per source (On-device / Cloud / Words only), average latency, and how many were logged without signal |
 
@@ -114,7 +116,8 @@ let ranOnDevice = response.rawResponse.modelVersion == systemModel._modelName
 ```
 
 - **Shot logging**: [`AI/ShotLogger.swift`](ios/RoundsCompanion/AI/ShotLogger.swift)
-- **Caddie read and Ask your caddie**: [`Rounds/CaddieCard.swift`](ios/RoundsCompanion/Rounds/CaddieCard.swift)
+- **Caddie read and Ask your caddie** (streamed): [`Rounds/CaddieCard.swift`](ios/RoundsCompanion/Rounds/CaddieCard.swift), `HybridText.stream`
+- **Siri**: [`AI/LogShotIntent.swift`](ios/RoundsCompanion/AI/LogShotIntent.swift) (App Intent + App Shortcut, same hybrid shot path)
 - **Scorecard photo** (routing by capability): [`Rounds/NewRoundView.swift`](ios/RoundsCompanion/Rounds/NewRoundView.swift).
   We read the SDK source to confirm the behaviour: a non-text prompt part
   makes the on-device session throw `unsupportedPromptContent`

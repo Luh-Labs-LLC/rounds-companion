@@ -38,7 +38,11 @@ cloud does what the cloud is better at.
   text only, so Firebase AI Logic falls back to Gemini, and the badge visibly
   flips from On-device to Cloud. Pick your tees; the course is saved on the
   phone for next time, so setup happens once.
-- **Ask your caddie, offline.** "What club from 150?" is answered on-device from
+- **"Log a shot in Rounds" with Siri.** Siri asks for the shot and it goes
+  through the same parser and prefer-on-device model; Siri reads back what was
+  logged and where the AI ran.
+- **Ask your caddie, offline, streamed.** The answer appears as the on-device
+  model writes it. "What club from 150?" is answered on-device from
   the round's computed facts and your own club distances.
 - **Club for a distance.** Type the yards; the app picks the club whose median
   logged distance is closest. Plain math.
@@ -48,7 +52,8 @@ cloud does what the cloud is better at.
   from the whole round; with no signal, the same session falls back to the
   on-device model. Diagnostics runs all four inference modes (prefer
   on-device, prefer cloud, only on-device, only cloud) on demand.
-- **GPS-measured shot distances**, offline, shown with their error margin.
+- **GPS-measured shot distances**, offline, shown with their error margin, and a
+  satellite shot map (Apple MapKit, no API key) on the summary.
 - **Rounds Review (Chrome web companion).** Tap **Copy link for Chrome** (or
   **Share**) on the iPhone round summary to open the round at
   `https://statlab-rounds-companion.web.app` via the `#r=` URL fragment (no
