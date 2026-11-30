@@ -82,7 +82,7 @@ struct CaddieCard: View {
         } catch {
             result = nil
             shownFacts = facts
-            note = "The model didn't answer, so here are the computed stats."
+            note = "The model didn't answer, so here are the computed stats. (\(ErrorText.brief(error)))"
         }
     }
 }

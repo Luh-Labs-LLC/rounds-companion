@@ -149,7 +149,7 @@ struct NewRoundView: View {
             uncertainHoles = unsure
             scan = answer
         } catch {
-            scanProblem = "Couldn't read the photo. It needs signal, because photos go to the cloud model."
+            scanProblem = "Couldn't read the photo. Photos go to the cloud model, so this needs signal. (\(ErrorText.brief(error)))"
         }
     }
 

@@ -203,6 +203,7 @@ struct RoundView: View {
             entry = ""
             if outcome.ai == nil {
                 message = "Saved from your words only; the model didn't answer."
+                    + (outcome.aiError.map { " (\(String($0.prefix(220))))" } ?? "")
             }
             // Holed out: show the hole's score and move to the next hole.
             if record.outcome == .holed {

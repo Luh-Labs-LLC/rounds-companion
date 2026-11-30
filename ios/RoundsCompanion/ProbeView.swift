@@ -23,8 +23,15 @@ struct ProbeView: View {
                     }
                 }
                 .disabled(probe.isRunning)
+
+                Button {
+                    Task { await probe.runCloud() }
+                } label: {
+                    Text("Run cloud-only call (Gemini)")
+                }
+                .disabled(probe.isRunning)
             } footer: {
-                Text("Prompt: \(HybridProbe.prompt)")
+                Text("Prompt: \(HybridProbe.prompt) The cloud-only call needs signal and checks Gemini and App Check.")
             }
 
             if let result = probe.result {

@@ -112,7 +112,7 @@ struct SummaryView: View {
             round.debriefSourceRaw = answer.source.rawValue
             round.debriefLatencyMs = answer.latencyMilliseconds
         } catch {
-            debriefProblem = "Couldn't reach the cloud model. The debrief will work once you have signal."
+            debriefProblem = "Couldn't reach the cloud model; the debrief needs signal. (\(ErrorText.brief(error)))"
         }
     }
 }
