@@ -18,6 +18,7 @@ struct RoundView: View {
     @State private var connectivity = Connectivity()
     @FocusState private var entryFocused: Bool
     @State private var targetYards = ""
+    @State private var lastSubmitted: (text: String, at: Date)?
 
     var body: some View {
         let holeShots = round.shotsOnHole(hole)
@@ -37,11 +38,13 @@ struct RoundView: View {
 
                     Spacer()
                     VStack(spacing: 2) {
-                        Text("Hole \(hole)").font(.title2.bold())
+                        Text("Hole \(hole)")
+                            .font(.system(size: 30, weight: .heavy))
+                            .fontWidth(.condensed)
                         Text("Par \(round.par(ofHole: hole))"
                              + (round.yards(ofHole: hole).map { " · \($0) y" } ?? "")
                              + " · \(holeShots.count) logged")
-                            .font(.subheadline)
+                            .font(.subheadline.monospaced())
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -176,36 +179,45 @@ struct RoundView: View {
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 10) {
-                Button {
-                    toggleListening()
-                } label: {
-                    Image(systemName: speech.isListening ? "stop.circle.fill" : "mic.circle.fill")
-                        .font(.title)
-                        .foregroundStyle(speech.isListening ? Color.red : Color.accentColor)
-                }
-                .disabled(isLogging)
-                .accessibilityLabel(speech.isListening ? "Stop listening" : "Speak a shot")
-
                 TextField(speech.isListening ? "Say the shot…" : "7i 162 right bunker", text: $entry)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.plain)
                     .submitLabel(.send)
                     .focused($entryFocused)
                     .onSubmit(logShot)
                     .disabled(isLogging)
 
-                Button(action: logShot) {
-                    if isLogging {
-                        ProgressView()
-                    } else {
-                        Image(systemName: "arrow.up.circle.fill").font(.title)
+                if !speech.isListening, !entry.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Button(action: logShot) {
+                        if isLogging {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.up.circle.fill").font(.title)
+                        }
                     }
+                    .disabled(isLogging)
+                    .accessibilityLabel("Log this shot")
                 }
-                .disabled(isLogging || entry.trimmingCharacters(in: .whitespaces).isEmpty)
+
+                Button {
+                    toggleListening()
+                } label: {
+                    Image(systemName: speech.isListening ? "stop.fill" : "mic.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(Color.black)
+                        .frame(width: 44, height: 44)
+                        .background(speech.isListening ? Color.red : Color.accentColor, in: Circle())
+                }
+                .disabled(isLogging)
+                .accessibilityLabel(speech.isListening ? "Stop listening and log the shot" : "Speak a shot")
             }
+            .padding(.leading, 16)
+            .padding(.trailing, 6)
+            .padding(.vertical, 6)
+            .background(Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255), in: Capsule())
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Color.black)
         .onChange(of: speech.transcript) { _, words in
             if speech.isListening { entry = words }
         }
@@ -228,12 +240,21 @@ struct RoundView: View {
     }
 
     private func logShot() {
+        if speech.isListening {
+            // Stopping hands the transcript to submit() once; don't send it twice.
+            speech.stop()
+            return
+        }
         submit(entry)
     }
 
     private func submit(_ raw: String) {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isLogging else { return }
+        if let last = lastSubmitted, last.text == text, Date().timeIntervalSince(last.at) < 5 {
+            return
+        }
+        lastSubmitted = (text, Date())
         isLogging = true
         message = nil
         let holeNumber = hole
