@@ -87,12 +87,14 @@ struct SourceBadge: View {
         }
     }
 
+    /// StatLab meaning colours (StatLab design system, night palette): up green,
+    /// info blue, caution amber, muted grey.
     private var tint: Color {
         switch source {
-        case .onDevice: .green
-        case .cloud: .blue
-        case .unknown: .gray
-        case .notUsed: .orange
+        case .onDevice: Color(red: 61 / 255, green: 214 / 255, blue: 140 / 255)
+        case .cloud: Color(red: 79 / 255, green: 184 / 255, blue: 245 / 255)
+        case .unknown: Color(red: 161 / 255, green: 161 / 255, blue: 166 / 255)
+        case .notUsed: Color(red: 255 / 255, green: 159 / 255, blue: 10 / 255)
         }
     }
 }

@@ -74,7 +74,7 @@ struct NewRoundView: View {
                         }
                         .font(.footnote)
                         Text(scan.detail)
-                            .font(.caption2)
+                            .font(.caption2.monospaced())
                             .foregroundStyle(.secondary)
                     }
                     if let scanProblem {

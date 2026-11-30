@@ -52,7 +52,7 @@ struct CaddieCard: View {
             if let result {
                 Text(result.text)
                 Text(result.detail)
-                    .font(.caption2)
+                    .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
             } else if let shownFacts {
                 Text(shownFacts).font(.footnote.monospaced())
