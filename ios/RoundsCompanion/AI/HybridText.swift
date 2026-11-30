@@ -93,6 +93,45 @@ enum HybridText {
         return result(response, latency: clock.now - start, systemModelName: systemModelName, mode: mode)
     }
 
+    /// Streams the answer: `onPartial` receives the text so far (snapshots are
+    /// cumulative in both the on-device and the Gemini session; see
+    /// GenerativeModelSession.streamResponse and GeminiModelSession in
+    /// firebase-ios-sdk 12.19.3). Returns the finished answer with the SDK's report.
+    nonisolated static func stream(
+        prompt: String,
+        instructions: String? = nil,
+        mode: InferenceMode,
+        onPartial: @escaping @MainActor @Sendable (String) -> Void
+    ) async throws -> AIResult {
+        let (session, systemModelName) = makeSession(mode: mode, instructions: instructions)
+        let clock = ContinuousClock()
+        let start = clock.now
+        var text = ""
+        var modelVersion = ""
+        var tokens: Int?
+        for try await snapshot in session.streamResponse(to: prompt) {
+            text = snapshot.content
+            modelVersion = snapshot.rawResponse.modelVersion
+            tokens = snapshot.rawResponse.usageMetadata?.totalTokenCount ?? tokens
+            let partial = text
+            await onPartial(partial)
+        }
+        return AIResult(
+            text: text,
+            modelVersion: modelVersion,
+            source: classify(modelVersion, systemModelName: systemModelName),
+            latency: clock.now - start,
+            mode: mode,
+            totalTokens: (tokens ?? 0) > 0 ? tokens : nil
+        )
+    }
+
+    nonisolated private static func classify(_ modelVersion: String, systemModelName: String) -> AnswerSource {
+        if modelVersion == systemModelName { return .onDevice }
+        if modelVersion.isEmpty || modelVersion == AIConfig.unknownModelVersion { return .unknown }
+        return .cloud
+    }
+
     /// Prefer the on-device model; fall back to Gemini in the cloud.
     nonisolated static func preferOnDevice(prompt: String, instructions: String? = nil) async throws -> AIResult {
         try await generate(prompt: prompt, instructions: instructions, mode: .preferOnDevice)

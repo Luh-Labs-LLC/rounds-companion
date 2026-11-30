@@ -16,6 +16,7 @@ struct CaddieCard: View {
     @State private var isRunning = false
     @State private var question = ""
     @State private var answeredQuestion: String?
+    @State private var streaming: String?
 
     static let readInstructions = """
     You are a calm, encouraging golf caddie talking to the golfer during the round.
@@ -49,7 +50,13 @@ struct CaddieCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            if let result {
+            if let streaming {
+                Text(streaming)
+                    .foregroundStyle(.secondary)
+                Label("Writing on this iPhone… numbers are checked when it finishes", systemImage: "text.cursor")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else if let result {
                 Text(result.text)
                 Text(result.detail)
                     .font(.caption2.monospaced())
@@ -107,10 +114,17 @@ struct CaddieCard: View {
         let prompt = asked.map { facts + "\n\nThe golfer asks: " + $0 } ?? facts
         let allowedNumbers = facts + "\n" + (asked ?? "")
         do {
-            let answer = try await HybridText.preferOnDevice(
+            result = nil
+            shownFacts = nil
+            streaming = ""
+            let answer = try await HybridText.stream(
                 prompt: prompt,
-                instructions: asked == nil ? Self.readInstructions : Self.askInstructions
-            )
+                instructions: asked == nil ? Self.readInstructions : Self.askInstructions,
+                mode: .preferOnDevice
+            ) { partial in
+                streaming = partial
+            }
+            streaming = nil
             answeredQuestion = asked
             if CaddieFacts.answerUsesOnlyKnownNumbers(answer.text, facts: allowedNumbers) {
                 result = answer
@@ -122,6 +136,7 @@ struct CaddieCard: View {
                 note = "The model used a number the app didn't compute, so here are the facts instead."
             }
         } catch {
+            streaming = nil
             result = nil
             answeredQuestion = asked
             shownFacts = facts
