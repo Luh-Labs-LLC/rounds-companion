@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   numbersIn,
+  unexpectedNumbers,
   usesOnlyKnownNumbers,
+  encodeRoundHash,
+  decodeRoundHash,
+  clubDistancesFromHoles,
+  suggestClub,
   parseSharedRound,
   debriefPrompt,
   askPrompt,
@@ -63,4 +68,28 @@ test("prompts carry the facts and the rules", () => {
   assert.match(debriefPrompt(facts), /Putts: 19/);
   assert.match(debriefPrompt(facts), /Do not use any number/);
   assert.match(askPrompt(facts, "Why did I miss right?"), /Question: Why did I miss right\?/);
+});
+
+test("unexpectedNumbers returns distinct invented figures", () => {
+  const facts = "Putts: 19\nFairways hit: 4 of 7";
+  assert.deepEqual(unexpectedNumbers("4 of 7 fairways, 19 putts", facts), []);
+  assert.deepEqual(unexpectedNumbers("57% fairways and 2.8 strokes gained (57%)", facts), [57, 2, 8]);
+});
+
+test("URL hash round-trip preserves UTF-8 shared rounds", () => {
+  const hash = encodeRoundHash(SAMPLE_ROUND);
+  assert.ok(hash.startsWith("#r="));
+  assert.equal(decodeRoundHash(hash), SAMPLE_ROUND);
+  assert.equal(decodeRoundHash(""), null);
+  assert.equal(decodeRoundHash("#r=!!!"), null);
+});
+
+test("clubDistancesFromHoles and suggestClub match ClubBook plain math", () => {
+  const round = parseSharedRound(SAMPLE_ROUND);
+  const book = clubDistancesFromHoles(round.holes);
+  assert.equal(book[0].club, "Driver");
+  assert.equal(book[0].shots, 7);
+  assert.equal(book[0].typicalYards, 240);
+  assert.equal(suggestClub(150, book)?.club, "8i");
+  assert.equal(suggestClub(200, book)?.club, "3W");
 });

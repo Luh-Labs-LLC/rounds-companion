@@ -1,9 +1,11 @@
 # Rounds by StatLab (Rounds Companion)
 
-**An offline-first golf round companion for iPhone.** Say or type a shot
-("seven iron, pushed it right into the bunker") and an on-device model turns
-it into a structured shot record, with no signal needed. Your rounds stay on
-your phone. Back online, a cloud model writes the post-round debrief.
+**An offline-first golf round companion for iPhone and Chrome.** Say or type a
+shot ("seven iron, pushed it right into the bunker") and an on-device model
+turns it into a structured shot record, with no signal needed. Your rounds stay
+on your phone. Back home, open the round in **Rounds Review on Chrome** (Gemini
+Nano in the browser) or run the cloud debrief—every AI result on both platforms
+is labelled with where it actually ran.
 
 Built for **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference**:
 Apple's on-device Foundation Models first, Gemini in the cloud when the job
@@ -41,17 +43,18 @@ never guessed. A shot saved without any model answer is marked **Words only**.
 
 **Live: <https://statlab-rounds-companion.web.app>**
 
-Back home, tap **Share** on the iPhone round summary, paste the round into
-Rounds Review in Chrome, and review it on the big screen. The same hybrid
-idea runs on the second platform: **Gemini Nano in Chrome** first, Gemini in
-the cloud when the browser has no on-device model.
+Back home, tap **Copy link for Chrome** (or **Share**) on the iPhone round
+summary and open it in Rounds Review in Chrome—the round loads directly from the
+`#r=` URL fragment without touching a server. The same hybrid idea runs on the
+second platform: **Gemini Nano in Chrome** first, Gemini in the cloud when the
+browser has no on-device model.
 
 | Feature | Where it runs | How |
 |---|---|---|
-| Round dashboard: score, fairways, greens, putts, tee misses, hole by hole | In the page, plain code | Read from the stats the phone computed; no model |
+| Round dashboard: score, fairways, greens, putts, hole-by-hole shots, **Club for a distance** | In the page, plain code | Read from the stats and shots the phone shared; club medians match `ClubBook` |
 | **Debrief** and **Ask about this round** | **Any of the four modes** (default prefer on-device) | `getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, inCloudParams: { model: "gemini-3.5-flash-lite" } })`; `initializeDeviceModel()` runs on the first click |
 | On-device / Cloud badge, latency, "Where the AI ran" | In the page | From the SDK's own `response.inferenceSource` (`on_device` / `in_cloud`) |
-| Number guard | In the page, plain code | An answer with a number the app didn't compute is discarded (same rule as RoundsKit) |
+| Number guard | In the page, plain code | An answer with a number the app didn't compute is discarded and reports the blocked number(s) (same rule as RoundsKit) |
 | App Check | reCAPTCHA Enterprise | Enforced for Firebase AI Logic; every request is attested |
 
 Code: [`web/public/app.js`](web/public/app.js) (Firebase AI Logic calls),
@@ -167,8 +170,7 @@ The models describe and translate; they never decide a fact.
   and are never stored as the shot's distance.
 - **Club suggestions are plain math** ([`ClubBook`](ios/RoundsKit/Sources/RoundsKit/ClubBook.swift)):
   the median of your own logged distances, no benchmarks.
-- **60 unit tests** cover all of this and run in CI on every push
-  (`swift test` for [`ios/RoundsKit`](ios/RoundsKit)).
+- **77 unit tests** cover all of this (`67` Swift tests in [`ios/RoundsKit`](ios/RoundsKit) run in CI on every push via `swift test`, plus `10` JS tests in [`web/test`](web/test) via `node --test`).
 
 ## Try it
 
@@ -237,8 +239,11 @@ course data come from earlier projects. The commit history shows the order:
 5. GPS-measured shot distances.
 6. Scorecard photo with routing by capability.
 7. Cloud post-round debrief.
-8. Club suggestions, Ask your caddie, the "Where the AI ran" scoreboard, and
-   sharing a round.
+8. Club suggestions, Ask your caddie, the "Where the AI ran" scoreboard, all
+   four inference modes, and the live "No signal" banner.
+9. Rounds Review in Chrome: multi-platform web companion with Gemini Nano
+   hybrid inference, App Check (reCAPTCHA Enterprise), 1-tap `#r=` link handoff
+   from iOS, hole-by-hole shot details, and club yardage lookup.
 
 Rounds Companion is part of the StatLab family of apps from Luh Labs LLC and
 will later link into StatLab Sports Network. All code in this repo was written

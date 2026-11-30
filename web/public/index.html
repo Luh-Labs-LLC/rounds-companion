@@ -52,14 +52,43 @@
       </div>
 
       <div class="grid">
-        <div class="card holes-card">
-          <div class="card-title">Hole by hole</div>
-          <table>
-            <thead><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>Miss</th></tr></thead>
-            <tbody id="holes"></tbody>
-          </table>
-          <p class="caption computed">Stats computed by the app, not the model.</p>
-          <button id="new-round" class="btn ghost small">Paste another round</button>
+        <div class="left">
+          <div class="card holes-card">
+            <div class="card-head">
+              <div class="card-title">Hole by hole</div>
+              <button id="toggle-shots" type="button" class="btn ghost small">Show shots</button>
+            </div>
+            <table>
+              <thead><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>Miss</th></tr></thead>
+              <tbody id="holes"></tbody>
+            </table>
+            <p class="caption computed">Stats computed by the app, not the model. Tap a hole to inspect its shots.</p>
+            <div class="row">
+              <button id="new-round" type="button" class="btn ghost small">Paste another round</button>
+              <button id="copy-link" type="button" class="btn ghost small">Copy share link</button>
+            </div>
+          </div>
+
+          <div id="clubs-card" class="card" hidden>
+            <div class="card-head">
+              <div class="card-title">Club for a distance</div>
+              <span class="caption">Plain math · your logged medians</span>
+            </div>
+            <div class="club-lookup">
+              <label for="target-yards" class="visually-hidden">Yards to the target</label>
+              <input id="target-yards" type="number" min="1" max="450" inputmode="numeric" placeholder="Yards to target (e.g. 150)">
+              <div id="club-pick" class="club-pick"></div>
+            </div>
+            <div id="club-list" class="club-list"></div>
+          </div>
+
+          <div id="phone-debrief-card" class="card" hidden>
+            <div class="card-head">
+              <div class="card-title">Saved debrief from iPhone</div>
+              <span class="pill">Shared with round</span>
+            </div>
+            <p id="phone-debrief" class="answer-text"></p>
+          </div>
         </div>
 
         <div class="side">

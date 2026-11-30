@@ -109,12 +109,12 @@ and uploads to TestFlight. Agents on Windows cannot compile Swift locally.
 ## Submission checklist (status 2026-11-30)
 
 - [x] Public repo, Apache 2.0 detected in the About section
-- [x] Firebase AI Logic imported **and called** at runtime (hybrid sessions in `ios/RoundsCompanion/AI/HybridText.swift`)
+- [x] Firebase AI Logic imported **and called** at runtime on iOS (`ios/RoundsCompanion/AI/HybridText.swift`) and Web (`web/public/app.js`)
 - [x] README: value proposition, how Firebase AI Logic is used, setup, testing instructions
 - [x] Summary of what was built during the contest; no pre-existing code (README, `docs/SUBMISSION.md`)
-- [ ] Demo video on YouTube, under 3 minutes, showing it running on the phone and the airplane-mode switch (owner; script in `docs/SUBMISSION.md`)
-- [ ] Public TestFlight link in the Devpost form (owner; external group with the latest build)
+- [x] Chrome web companion (`web/public`, live at `https://statlab-rounds-companion.web.app`) + `#r=` URL-fragment handoff from iOS
+- [ ] Demo video on YouTube, under 3 minutes, showing iPhone + Airplane Mode + Chrome Gemini Nano (owner; script in `docs/SUBMISSION.md`)
+- [ ] Public TestFlight link in the Devpost form (owner; external group if cleared, alongside the live Chrome URL)
 - [x] No keys, secrets or personal data in the repo
 
-Cut for the contest: the Chrome web companion, Firestore sync, maps and
-"plays like" adjustments (no course data, and no honest way to compute them).
+Cut for the contest: Firestore sync, maps and "plays like" adjustments (no course data, and no honest way to compute them).
