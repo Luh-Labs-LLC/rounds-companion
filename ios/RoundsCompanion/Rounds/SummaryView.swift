@@ -8,6 +8,7 @@ struct SummaryView: View {
 
     @State private var isWriting = false
     @State private var debriefProblem: String?
+    @State private var connectivity = Connectivity()
 
     static let debriefInstructions = """
     You are a supportive golf coach writing a short debrief right after a round.
@@ -21,6 +22,14 @@ struct SummaryView: View {
         let stats = RoundStats(holes: holes)
 
         List {
+            if !connectivity.isOnline {
+                Section {
+                    Label("No signal. The debrief will be written by the on-device model.", systemImage: "antenna.radiowaves.left.and.right.slash")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color(red: 61 / 255, green: 214 / 255, blue: 140 / 255))
+                }
+            }
+
             Section("Score") {
                 LabeledContent("Holes played", value: "\(stats.holesPlayed)")
                 LabeledContent("Strokes", value: "\(stats.strokes)")

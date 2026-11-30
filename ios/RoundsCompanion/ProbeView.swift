@@ -76,6 +76,12 @@ struct SourceBadge: View {
             .background(tint.opacity(0.15), in: Capsule())
             .foregroundStyle(tint)
             .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenLabel)
+    }
+
+    private var spokenLabel: String {
+        source == .notUsed ? "Saved from your words, no model" : "Answered \(source.label)"
     }
 
     private var symbol: String {

@@ -15,6 +15,7 @@ struct RoundView: View {
     @State private var message: String?
     @State private var speech = SpeechInput()
     @State private var location = LocationTracker()
+    @State private var connectivity = Connectivity()
     @FocusState private var entryFocused: Bool
     @State private var targetYards = ""
 
@@ -52,6 +53,11 @@ struct RoundView: View {
                     }
                     .buttonStyle(.borderless)
                     .disabled(hole == round.holeCount)
+                }
+                if !connectivity.isOnline {
+                    Label("No signal. Shots, voice and the caddie keep running on this iPhone.", systemImage: "antenna.radiowaves.left.and.right.slash")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color(red: 61 / 255, green: 214 / 255, blue: 140 / 255))
                 }
                 if let teeName = round.teeName {
                     LabeledContent("Tees", value: teeName)
