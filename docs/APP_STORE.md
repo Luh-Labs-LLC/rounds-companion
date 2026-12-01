@@ -15,22 +15,20 @@ redirects), and Firebase's App Store data-collection page.
 ## What is built, and which text depends on it
 
 **Every claim must be true of the build it ships with.** Status as of
-build 1.0, 2026-12-01:
+build 0.1.0 (11), 2026-11-30:
 
 | Feature | Status | Text that claims it |
 |---|---|---|
-| Hybrid calls, On-device/Cloud badge on every AI result | Built | Description "See where the AI ran", App Review notes |
-| Shot logging by text or voice, offline | Built | Subtitle, Promotional Text, Description, App Review notes, screenshot 1 |
-| "Log a shot in Rounds" with Siri | Built | Description bullet, App Review notes |
-| GPS-measured shot distance | Built | Promotional Text, Description bullet |
-| Caddie read and "ask your caddie" | Built | Description bullet, App Review notes, screenshot 2 |
-| Club suggestions (plain math) | Built | Description bullet, screenshot 3 |
-| Scorecard photo to pars (cloud) | Built | Description bullet, PRIVACY.md "The cloud model" |
-| Round stats | Built | Description bullet, screenshot 4 |
-| Satellite shot map (MapKit) | Built | Description bullet, PRIVACY.md "Location" |
-| Cloud debrief | Built | Promotional Text, Description bullet, screenshot 5 |
-| Round review link (data in the URL fragment, never sent to a server) | Built | Description bullet |
-| Round sync | **Not built** | Nothing claims it |
+| Hybrid call, On-device/Cloud badge, latency, model status | Built (Diagnostics screen, and a badge on every AI result) | Description "See where the AI ran" |
+| Shot logging from shorthand or plain words, offline; voice logging | Built | Subtitle, Promotional Text, Description paras 1–2 and first bullet, App Review notes, screenshot 1 |
+| Rounds saved on the phone | Built | Description "Your rounds stay yours", PRIVACY.md "What stays on your iPhone" |
+| Miss pattern (caddie card) | Built | Description bullet, screenshot 2 |
+| GPS-measured shot distance | Built | Not yet in the Description; add a bullet if wanted |
+| Scorecard photo to pars (cloud) | Built | Not yet in the Description; PRIVACY.md "The cloud model" covers it |
+| Club suggestions | **Not built** | Remove the Description bullet and screenshot 3 |
+| Round stats | Built | Description bullet, App Review notes, screenshot 4 |
+| Cloud debrief | Built | Promotional Text, Description bullet, screenshot 5, PRIVACY.md "The cloud model" |
+| Round sync | **Not built** | PRIVACY.md no longer mentions it; drop the App Privacy sync rows |
 
 App Privacy: microphone audio, speech and location never leave the phone, so
 they are not "collected" in Apple's sense. A scorecard photo is sent to
@@ -40,29 +38,33 @@ Before each submission, cut or rewrite every block whose feature did not ship.
 
 ## Decide first
 
-### The Gemini tier: decided, Blaze (2026-12-01)
+### The Gemini no-cost tier
 
-The owner chose the **Blaze plan with tight limits** until the app has users.
-With billing on, cloud calls are Gemini API **Paid Services**: Google does
-not use prompts or responses to improve its products, and logs them for a
-limited period only to detect Prohibited Use Policy violations
-(<https://aistudio.google.com/docs/terms>, read 2026-12-01). That removes the
-unpaid tier's bars on under-18 users and on the EEA, UK and Switzerland.
-[PRIVACY.md](PRIVACY.md) says this; App Privacy drops "Other Purposes".
+The Firebase project is on the Spark plan, so cloud calls use the Gemini
+API's **Unpaid Services**. Google's terms for that tier say:
 
-Limits (Firebase docs, docs/ai-logic/quotas and
-docs/projects/billing/spend-caps, read 2026-12-01):
+- Google uses submitted content and responses "to provide, improve, and
+  develop" its products, and "human reviewers may read, annotate, and
+  process" them.
+- "Do not submit sensitive, confidential, or personal information to the
+  Unpaid Services."
+- The APIs are for people 18 or older, and the unpaid tier must not be used
+  in an app "directed towards or is likely to be accessed by individuals
+  under the age of 18."
+- "You may use only Paid Services when making API Clients available to users
+  in the European Economic Area", Switzerland and the UK.
 
-1. **Spend cap budget** (Preview) for Firebase AI Logic: at 100% Cloud Billing
-   pauses the service for the rest of the month. Enforcement lags by minutes,
-   so set it below the true ceiling.
-2. **Per-user rate limit:** Google Cloud console > Firebase AI Logic API
-   (`firebasevertexai.googleapis.com`) > Quotas & System Limits > "Generate
-   content requests" per user per minute. Default 100; a golfer needs far
-   fewer.
-3. **Project quota:** Generative Language API
-   (`generativelanguage.googleapis.com`) > Quotas: lower requests per day.
-4. An alerts-only budget does not stop spending; it only emails.
+An internal TestFlight build on the owner's phone is unaffected. A public
+TestFlight link or an App Store release needs one of:
+
+1. **Blaze plan.** Linking the Firebase project to Cloud Billing makes the
+   calls Paid Services, which Google does not use to improve its products.
+   Flash-Lite costs little at this volume; a budget alert caps surprises.
+   Then simplify the "cloud model" paragraph in [PRIVACY.md](PRIVACY.md) and
+   drop "Other Purposes" from the App Privacy answers.
+2. **Stay on Spark.** Remove the EEA, the UK and Switzerland in Pricing and
+   Availability, keep PRIVACY.md as written, and accept that the under-18
+   restriction sits awkwardly with a golf app.
 
 ### Where the app is sold
 
@@ -72,8 +74,8 @@ docs/projects/billing/spend-caps, read 2026-12-01):
   stop applying.
 - **EU (Digital Services Act):** selling in the EU requires declaring trader
   status. As a business, Luh Labs LLC is a trader, and its address, phone and
-  email are then shown on EU storefronts. Declare trader status before
-  release, or leave the EU out until then.
+  email are then shown on EU storefronts. On Spark the EU is excluded anyway
+  (above).
 
 ## App Information
 
@@ -88,10 +90,9 @@ Golf shot log & round debrief
 
 **Primary category:** Sports. **Secondary:** leave empty (or Utilities).
 
-**Content Rights:** "Yes, it contains, shows, or accesses third-party
-content, and I have the necessary rights." The satellite shot map shows
-Apple MapKit imagery, which apps may display under Apple's developer
-agreement. Everything else is text the user typed or text generated for them.
+**Content Rights:** "No, it does not contain, show, or access third-party
+content." The app shows text the user typed and text generated for them;
+it shows no licensed media.
 
 **Age Ratings:** answer None / No to everything:
 
@@ -102,7 +103,8 @@ agreement. Everything else is text the user typed or text generated for them.
 - Mature Themes, Medical or Wellness, Sexuality or Nudity, Violence,
   Chance-Based Activities (Gambling, Contests, Loot Boxes): None.
 
-That yields the lowest rating, which Blaze (paid Gemini) allows.
+That yields the lowest rating. It does not satisfy Google's under-18 rule on
+Spark (see above).
 
 **App Encryption Documentation:** not needed. `ios/project.yml` sets
 `ITSAppUsesNonExemptEncryption: false`; the app uses only HTTPS from Apple's
@@ -117,8 +119,8 @@ content).
 ## Pricing and Availability
 
 - **Price:** Free (no Paid Applications agreement needed).
-- **Availability:** all countries and regions except China mainland (and
-  the EU until trader status is declared).
+- **Availability:** all countries and regions except China mainland, and
+  except the EEA, UK and Switzerland if staying on Spark.
 - **Apple silicon Macs:** uncheck "Make this app available". It is untested
   on Mac.
 - **Apple Vision Pro:** leave off (already shown as not compatible).
@@ -130,14 +132,11 @@ Apple counts data as "collected" when it leaves the device and you or a
 partner can access it "for a period longer than what is necessary to service
 the transmitted request in real time." On-device processing is not collected.
 
-| Data type | Linked to user | Purposes | Why |
+| Data type | Linked to user | Purposes | When it applies |
 |---|---|---|---|
-| User Content > Other User Content (debrief stats and shot summaries, fallback requests) | No | App Functionality | Sent to Gemini through Firebase AI Logic |
-| User Content > Photos or Videos (scorecard photo, only when the golfer picks one) | No | App Functionality | Sent to Gemini to read the pars; the app does not keep it |
-
-Not collected: audio and speech (recognized on device), precise location
-(stays on the phone; MapKit only fetches map tiles for the region), the round
-review link (its data is in the URL fragment, which browsers do not send).
+| User Content > Other User Content (text sent to Gemini) | No | App Functionality; also Other Purposes while on Spark | Every build that can fall back to the cloud. The probe sends only a fixed prompt, so it collects none |
+| User Content > Other User Content (synced rounds) | Yes | App Functionality | Only if round sync ships |
+| Identifiers > User ID (anonymous Firebase UID) | Yes | App Functionality | Only if round sync ships |
 
 - **Tracking:** No.
 - **Firebase SDKs:** per Firebase's data-collection page, FirebaseCore
@@ -147,11 +146,12 @@ review link (its data is in the URL fragment, which browsers do not send).
   linked to a user or device identifier" is sent. None of that is user data
   in Apple's categories, and AI monitoring (which would sample prompts) is
   not enabled. Re-check if AI monitoring is turned on.
+- If sync does not ship, drop its two rows here and its section in
+  [PRIVACY.md](PRIVACY.md).
 
 **Privacy Policy URL:**
-`https://github.com/Luh-Labs-LLC/rounds-companion/blob/post-contest/docs/PRIVACY.md`
-while `main` stays frozen for judging (through 2026-12-16). Switch it to the
-`main` URL once `post-contest` is merged.
+`https://github.com/Luh-Labs-LLC/rounds-companion/blob/main/docs/PRIVACY.md`
+(live only once PRIVACY.md is on `main`).
 
 ## Version 1.0 page
 
@@ -160,11 +160,9 @@ icon's motif on true black, no screenshots inside it.
 
 **Screenshots:** taken on the iPhone; Windows cannot make them.
 
-- Portrait PNG or JPEG, no transparency, 1 to 10. As of 2026-12-01 App Store
-  Connect asks for "iPhone with Dynamic Island (medium display)", 6.1" or
-  6.3": 1179 × 2556 or 1206 × 2622. A standard (non-Plus, non-Pro Max)
-  iPhone 15, 16 or 17 screenshot is already that size. The app is
-  iPhone-only (`TARGETED_DEVICE_FAMILY: "1"`), so no iPad set.
+- Portrait PNG or JPEG, no transparency, 1 to 10 per size. Upload the set the
+  media manager asks for first; for a 6.9-inch display that is 1320 × 2868
+  (1290 × 2796 also accepted), and smaller sizes are scaled from it.
 - Real app screens only, sample data with no personal data and no real
   course data, the AI badge visible on every AI result.
 
@@ -182,7 +180,7 @@ Shot list, in store order:
 **Promotional Text** (max 170, editable without a new build):
 
 ```text
-Say or type each shot, even with no signal. Rounds turns it into a shot record on your iPhone, measures distance by GPS, and writes your debrief once you're back online.
+Log every shot in plain shorthand, even with no signal. Rounds turns it into a clean shot record on your iPhone, then writes your round debrief once you're back online.
 ```
 
 **Description** (max 4000, plain text):
@@ -190,28 +188,23 @@ Say or type each shot, even with no signal. Rounds turns it into a shot record o
 ```text
 Rounds is a golf companion that keeps working where the course loses signal.
 
-Say or type a shot the way you'd describe it, like "7i 162 pushed right, greenside bunker", and Rounds turns it into a shot record: club, distance, result, miss direction and lie. On an iPhone with Apple Intelligence, that happens on the phone itself, so it works in Airplane Mode and your notes stay on your device. Common shorthand such as "PW 95" or "driver 240 left" is read by the app's own parser on any iPhone, with or without signal.
+Type a shot the way you'd say it, like "7i 162 pushed right, greenside bunker", and Rounds turns it into a shot record: club, distance, result, miss direction and lie. On an iPhone with Apple Intelligence, that happens on the phone itself, so it works in Airplane Mode and your notes stay on your device. Common shorthand such as "PW 95" or "driver 240 left" is read by the app's own parser on any iPhone, with or without signal.
 
 WHAT YOU GET
-• Shot logging by voice or text, mid-round, with no signal
-• Hands-free logging with Siri: "Log a shot in Rounds"
-• Shot distances measured by GPS from where you hit
-• A caddie read on where this round's shots are going, and answers when you ask your caddie a question
-• Club suggestions from your own yardages, by plain math
-• Pars read from a photo of the scorecard
-• Round stats counted by the app: score to par, fairways, greens in regulation, putts, misses by direction
-• A satellite shot map of your round
-• A post-round debrief, written from the stats the app counted
-• A round review link you can share
+• Shot logging in plain shorthand, mid-round, with no signal
+• Today's miss pattern: a two-sentence read on where this round's shots are going
+• Club suggestions from your own carry yardages, by plain math
+• Round stats counted by the app: fairways, greens, putts, misses by direction
+• A post-round debrief, written once you're back online from the stats the app counted
 
 SEE WHERE THE AI RAN
-Every AI result carries a badge, On-device or Cloud, taken from the AI system's own report of which model answered. If Apple Intelligence is off or not ready, Rounds tells you and uses the cloud model instead.
+Every AI result carries a badge, On-device or Cloud, taken from the AI system's own report of which model answered, with how long it took. If Apple Intelligence is off or not ready, Rounds tells you and uses the cloud model instead.
 
 YOUR ROUNDS STAY YOURS
-Rounds are saved on your iPhone. No account, no ads, no tracking. Voice is recognized on the phone and never sent anywhere. The debrief, scorecard photos and any request the phone can't answer go to a cloud model; the privacy policy explains what is sent.
+Rounds are saved on your iPhone. No account, no ads, no tracking. On-device results never leave the phone. What goes to the cloud model is explained in the privacy policy.
 
 REQUIREMENTS
-On-device AI needs an iPhone that supports Apple Intelligence, with Apple Intelligence turned on. Without it, AI features use the cloud model and need a connection. The debrief, scorecard reading and satellite map always need a connection.
+On-device AI needs an iPhone that supports Apple Intelligence, with Apple Intelligence turned on. Without it, AI features use the cloud model and need a connection.
 
 Rounds is part of the StatLab family of apps from Luh Labs LLC.
 ```
@@ -220,7 +213,7 @@ Rounds is part of the StatLab family of apps from Luh Labs LLC.
 are already indexed):
 
 ```text
-golf,shot tracker,golf stats,offline,voice,caddie,club distances,yardage,GPS,fairways,greens,putts
+golf,shot tracker,shot log,golf stats,offline,club distances,yardage,fairways,greens,putts,debrief
 ```
 
 **Support URL:** `https://github.com/Luh-Labs-LLC/rounds-companion/issues`
@@ -229,9 +222,8 @@ exists).
 
 **Marketing URL** (optional): `https://github.com/Luh-Labs-LLC/rounds-companion`
 
-**Version:** 1.0, matching `MARKETING_VERSION` in `ios/project.yml` (bumped
-from 0.1.0 on 2026-12-01 on the `post-contest` branch, whose pushes CI
-also uploads to TestFlight).
+**Version:** 1.0. The build's version must match: `MARKETING_VERSION` in
+`ios/project.yml` is 0.1.0 and has to become 1.0 before the build you submit.
 
 **Copyright:** `2026 Luh Labs LLC`
 
@@ -249,15 +241,13 @@ Encryption above).
 ```text
 No sign-in is required. Rounds uses Firebase AI Logic hybrid inference: it prefers Apple's on-device Foundation Models and falls back to Google Gemini in the cloud. Every AI result shows a badge, On-device or Cloud, read from the SDK's report of which model answered.
 
-To test on-device: use an iPhone with Apple Intelligence on, start a round, turn on Airplane Mode, and log a shot such as "7i 162 pushed right" by typing or with the mic. The caddie card answers On-device. To test the cloud path: finish the round with a connection and open the debrief, or turn Apple Intelligence off and ask your caddie a question.
+To test on-device: use an iPhone with Apple Intelligence on, turn on Airplane Mode, and log a shot such as "7i 162 pushed right". To test the cloud path: turn Apple Intelligence off, or use a device without it, with a connection.
 
-Siri: say "Log a shot in Rounds" while a round is open.
-
-Location is used only while a round is open, to measure shot distance. Statistics are counted by the app's own code; the AI model only writes text about them.
+Statistics are counted by the app's own code; the AI model only writes text about them.
 ```
 
 **Version release:** "Manually release this version", so approval cannot
-make it live before the Blaze limits are set and judging ends (2026-12-16).
+make it live before the Spark decision and the contest deadline are settled.
 
 ## TestFlight: Test Information
 
@@ -308,7 +298,7 @@ bars, and a golf ball with the mint trend arrow rising from it, on true black. 1
 
 ## Character counts
 
-Measured 2026-12-01 with Python (`len()` for characters, UTF-8 for bytes).
+Measured 2026-11-23 with Python (`len()` for characters, UTF-8 for bytes).
 Promotional Text and Keywords are close to their limits: re-count after any
 edit.
 
@@ -316,10 +306,10 @@ edit.
 |---|---|---|
 | Name | 30 | 17 |
 | Subtitle | 30 | 29 |
-| Promotional Text | 170 | 169 |
-| Description | 4000 | 1975 |
+| Promotional Text | 170 | 168 |
+| Description | 4000 | 1588 |
 | Keywords | 100 bytes | 98 bytes |
-| App Review Notes | 4000 | 835 |
+| App Review Notes | 4000 | 587 |
 | Beta App Description (probe) | none stated | 289 |
 | Beta App Description (shot logging) | none stated | 340 |
 | What to Test (probe) | none confirmed | 434 |
