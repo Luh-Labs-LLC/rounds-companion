@@ -1,6 +1,6 @@
 # Privacy Policy: Rounds by StatLab
 
-Effective November 30, 2026. Rounds by StatLab ("Rounds") is an iPhone app
+Effective December 1, 2026. Rounds by StatLab ("Rounds") is an iPhone app
 made by Luh Labs LLC, part of the StatLab family of apps.
 
 ## The short version
@@ -51,12 +51,13 @@ Firebase AI Logic service):
 
 Every AI result in the app shows whether it ran on-device or in the cloud.
 
-This app currently uses Google's no-cost Gemini API tier. Under Google's
-terms for that tier, Google may use the content sent and the responses to
-provide, improve and develop its products, and human reviewers may read
-them. Google's terms: https://aistudio.google.com/docs/terms. **Do not put
-names, contact details or other personal information in shot notes, and do
-not photograph anything but the scorecard.**
+The app uses Google's paid Gemini API service. Under Google's terms for
+paid use, Google does not use what is sent or the responses to improve its
+products. Google keeps them for a limited period only to detect misuse of its
+service and for legal requirements, and authorized Google staff may review
+content its safety systems flag. Google's terms:
+<https://aistudio.google.com/docs/terms>. Shot notes do not need names or
+contact details, and a scorecard photo needs only the scorecard.
 
 ## Keeping the service from being abused
 
