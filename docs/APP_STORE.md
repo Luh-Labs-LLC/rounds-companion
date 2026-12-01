@@ -46,7 +46,7 @@ The owner chose the **Blaze plan with tight limits** until the app has users.
 With billing on, cloud calls are Gemini API **Paid Services**: Google does
 not use prompts or responses to improve its products, and logs them for a
 limited period only to detect Prohibited Use Policy violations
-(https://aistudio.google.com/docs/terms, read 2026-12-01). That removes the
+(<https://aistudio.google.com/docs/terms>, read 2026-12-01). That removes the
 unpaid tier's bars on under-18 users and on the EEA, UK and Switzerland.
 [PRIVACY.md](PRIVACY.md) says this; App Privacy drops "Other Purposes".
 
@@ -88,9 +88,10 @@ Golf shot log & round debrief
 
 **Primary category:** Sports. **Secondary:** leave empty (or Utilities).
 
-**Content Rights:** "No, it does not contain, show, or access third-party
-content." The app shows text the user typed and text generated for them;
-it shows no licensed media.
+**Content Rights:** "Yes, it contains, shows, or accesses third-party
+content, and I have the necessary rights." The satellite shot map shows
+Apple MapKit imagery, which apps may display under Apple's developer
+agreement. Everything else is text the user typed or text generated for them.
 
 **Age Ratings:** answer None / No to everything:
 
